@@ -18,5 +18,5 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: pip install -r requirements-dev.txt
-      - name: Tests (no network: every source is tested against saved sample responses)
+      - name: "Tests (no network: every source is tested against saved sample responses)"
         run: python -m pytest -q
