@@ -2,6 +2,7 @@
 
 Both return a pandas DataFrame with the same column names, so one normaliser handles both.
 """
+import importlib.util
 import time
 
 from ..jobs import make_job
@@ -22,6 +23,12 @@ def _jobscraper(sites, term, location, remote, hours, n):
 
 
 RUNNERS = {"jobspy": _jobspy, "jobscraper": _jobscraper}
+MODULES = {"jobspy": "jobspy", "jobscraper": "jobscraper"}
+
+
+def available(src):
+    """True when the scraper's package is installed. python-job-scraper is only published for Python 3.13+."""
+    return importlib.util.find_spec(MODULES[src]) is not None
 
 
 def normalise(row, source_label, area):
@@ -46,6 +53,9 @@ def run(config, sources, hours, log, pause=2.0):
     for src in sources:
         sites = config["sites"].get(src) or []
         if not sites:
+            continue
+        if not available(src):
+            log(f"{LABELS[src]}: not installed on this Python, skipped.")
             continue
         log(f"{LABELS[src]}: {', '.join(sites)}")
         for i, (term, area) in enumerate(combos, 1):

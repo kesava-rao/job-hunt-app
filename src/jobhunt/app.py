@@ -28,6 +28,11 @@ LOCAL_HOSTS = {"127.0.0.1", "localhost"}
 TRACKER_STATUSES = {"shortlisted", "applied", "interview", "offer", "rejected", "skipped"}
 
 
+def usable_sources():
+    """Sources this install can run: a board scraper whose package is missing is left out."""
+    return {k: v for k, v in SOURCES.items() if k not in boards.RUNNERS or boards.available(k)}
+
+
 def default_runners():
     return {"boards": boards.run, "feeds": feeds.run}
 
@@ -275,7 +280,7 @@ def create_app(data_dir=None, runners=None):
     # ---------- search settings ----------
     @app.get("/api/config")
     def get_config():
-        return {**load_config(), "source_labels": SOURCES}
+        return {**load_config(), "source_labels": usable_sources()}
 
     @app.put("/api/config")
     def put_config(cfg: dict = Body(...)):
@@ -333,7 +338,8 @@ def create_app(data_dir=None, runners=None):
 
     @app.post("/api/refresh")
     def start_refresh(body: dict = Body(default={})):
-        sources = [s for s in body.get("sources", list(SOURCES)) if s in SOURCES]
+        usable = usable_sources()
+        sources = [s for s in body.get("sources", list(usable)) if s in usable]
         hours = max(1, min(int(body.get("hours", 72)), 24 * 30))
         if not sources:
             raise HTTPException(400, "Pick at least one source.")

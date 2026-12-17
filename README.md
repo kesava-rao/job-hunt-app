@@ -88,7 +88,7 @@ The extension only reads `/api/autofill`, fills empty fields and **never submits
 
 ## Use it yourself
 
-You need **Python 3.11 or newer** ([python.org](https://www.python.org/downloads/)) and Chrome or Edge for the autofill extension. It works out of the box for fresher tech roles in India. Change the cities, roles and search terms to suit yourself.
+You need **Python 3.11 or newer** ([python.org](https://www.python.org/downloads/)) and Chrome or Edge for the autofill extension. Python 3.13 is best: the python-job-scraper source is only published for 3.13, so on older versions it is hidden and JobSpy covers the same boards. It works out of the box for fresher tech roles in India. Change the cities, roles and search terms to suit yourself.
 
 ### 1. Install and start
 
@@ -140,7 +140,7 @@ Then start the app as usual. The start script installs any new requirements by i
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest -q                               # 129 unit and API tests, about 15 s, no network
+python -m pytest -q                               # 131 unit and API tests, about 15 s, no network
 python -m playwright install chromium
 python -m pytest -q -m e2e                        # 13 tests in a real browser
 python -m pytest -q -m live                       # 9 checks against the real job sites (needs internet)

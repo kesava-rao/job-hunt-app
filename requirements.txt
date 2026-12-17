@@ -1,5 +1,5 @@
 fastapi==0.165.0
 uvicorn==0.55.0
 python-jobspy==1.5.0
-python-job-scraper==0.3.0
+python-job-scraper==0.3.0; python_version >= "3.13"   # only published for 3.13+; JobSpy covers the same boards
 anthropic==2.15.0

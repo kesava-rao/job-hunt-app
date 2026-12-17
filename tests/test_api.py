@@ -208,3 +208,12 @@ def test_tailor_refusal_is_a_clear_error(client):
 def test_page_served(client):
     r = client.get("/")
     assert r.status_code == 200 and "<html" in r.text.lower()
+
+
+def test_missing_scraper_is_hidden_and_ignored(make_client, monkeypatch):
+    from jobhunt.sources import boards
+    monkeypatch.setitem(boards.MODULES, "jobscraper", "no_such_package_xyz")
+    c = make_client()
+    labels = c.get("/api/config").json()["source_labels"]
+    assert "jobscraper" not in labels and "jobspy" in labels
+    assert c.post("/api/refresh", json={"sources": ["jobscraper"]}).status_code == 400

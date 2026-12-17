@@ -4,7 +4,7 @@ Read this before an interview. Each section is a question you may be asked.
 
 ## 1. What is it, in one breath?
 
-A local web app that pulls fresher tech jobs from about a dozen sources into one SQLite database and removes duplicates. It ranks them against my profile with a score anyone can read part by part, gives each job an "apply kit", tracks my applications, and fills in forms through a browser extension. It's built with FastAPI and plain JavaScript. It has 129 unit and API tests, 13 browser tests and a weekly check on the real job sites.
+A local web app that pulls fresher tech jobs from about a dozen sources into one SQLite database and removes duplicates. It ranks them against my profile with a score anyone can read part by part, gives each job an "apply kit", tracks my applications, and fills in forms through a browser extension. It's built with FastAPI and plain JavaScript. It has 131 unit and API tests, 13 browser tests and a weekly check on the real job sites.
 
 **Why I built it:** I was doing the same 20 searches every morning on five sites. Most results were senior, in the wrong city, or not engineering at all.
 
@@ -99,7 +99,7 @@ Every search or feed is wrapped in `try/except`, and the error is logged and ski
 - For the boards, the scraper function is replaced with one returning fake rows, including pandas `NaN` values, which real JobSpy output is full of.
 - The Claude feature gets a fake client object with the same `.beta.messages.create(...)` shape.
 
-So the 129 unit and API tests run in about 15 seconds, offline, and CI never spends API money.
+So the 131 unit and API tests run in about 15 seconds, offline, and CI never spends API money.
 
 ## 12. The browser extension
 
@@ -143,7 +143,7 @@ This is the part I'd talk about if asked "what's the difference between a demo a
 
 | Layer | Catches | Runs |
 |---|---|---|
-| Unit and API (129) | Logic bugs, regressions | Every push, Python 3.11–3.13, Ubuntu and Windows |
+| Unit and API (131) | Logic bugs, regressions | Every push, Python 3.11–3.13, Ubuntu and Windows |
 | Browser e2e (13) | The JavaScript and the HTML not matching the API, layout bugs, JS errors | Every push, Chromium |
 | Live (9) | **The world changing:** a job site altering its API | Weekly, scheduled |
 

@@ -184,3 +184,14 @@ def test_board_run_continues_after_a_blocked_search(monkeypatch):
     assert calls == [("python", "Hyderabad", False), ("python", "Bengaluru", False), ("python", "India", True)]
     assert len(jobs) == 2 and jobs[1]["area"] == "Remote" and jobs[1]["remote"]
     assert any("429" in m for m in logs)
+
+
+def test_board_run_skips_a_scraper_that_is_not_installed(monkeypatch):
+    # python-job-scraper is only published for Python 3.13+, so on 3.11/3.12 it is simply absent.
+    monkeypatch.setitem(boards.MODULES, "jobscraper", "no_such_package_xyz")
+    monkeypatch.setitem(boards.RUNNERS, "jobscraper", lambda *a: pytest.fail("must not be called"))
+    cfg = {"search_terms": ["python"], "locations": ["Hyderabad"], "include_remote": False,
+           "sites": {"jobscraper": ["indeed"]}, "results_per_search": 5}
+    logs = []
+    assert list(boards.run(cfg, ["jobscraper"], 72, logs.append, pause=0)) == []
+    assert any("not installed" in m for m in logs)
