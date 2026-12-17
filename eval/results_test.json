@@ -1,0 +1,120 @@
+{
+  "filters": {
+    "sample": 100,
+    "relevant_in_sample": 41,
+    "kept": 97,
+    "dropped": 3,
+    "dropped_irrelevant": 3,
+    "dropped_relevant": 0,
+    "relevant_share_before": 0.41,
+    "relevant_share_after": 0.422680412371134
+  },
+  "ranking": {
+    "match score": {
+      "p@10": 0.7,
+      "p@20": 0.6,
+      "avg_precision": 0.6036365198133,
+      "auc": 0.6661585365853658
+    },
+    "old keyword score": {
+      "p@10": 0.4,
+      "p@20": 0.5,
+      "avg_precision": 0.43990982856924715,
+      "auc": 0.5317944250871081
+    },
+    "newest first": {
+      "p@10": 0.3,
+      "p@20": 0.35,
+      "avg_precision": 0.38671190710582537,
+      "auc": 0.40026132404181186
+    },
+    "random order": {
+      "p@10": 0.3,
+      "p@20": 0.3,
+      "avg_precision": 0.38465909684334804,
+      "auc": 0.4499128919860627
+    },
+    "base rate": {
+      "p@10": 0.422680412371134,
+      "p@20": 0.422680412371134,
+      "avg_precision": 0.422680412371134,
+      "auc": 0.5
+    }
+  },
+  "by_description": {
+    "with_description": {
+      "n": 40,
+      "relevant": 15,
+      "auc": 0.7546666666666667
+    },
+    "title_only": {
+      "n": 57,
+      "relevant": 26,
+      "auc": 0.6761786600496278
+    }
+  },
+  "irrelevant_in_top_20": [
+    {
+      "score": 85,
+      "title": "Python Developer",
+      "company": "CSC"
+    },
+    {
+      "score": 68,
+      "title": "Machine Learning Engineer - (Founding ML Hire)",
+      "company": "Trackier"
+    },
+    {
+      "score": 65,
+      "title": "\ud83c\udf0d Junior Machine Learning Engineer, Remote- Contract",
+      "company": "Xperteez Technology"
+    },
+    {
+      "score": 55,
+      "title": "Machine Learning Engineer (L3)",
+      "company": "Twilio"
+    },
+    {
+      "score": 55,
+      "title": "Applied AI Engineer",
+      "company": "Nextpower"
+    },
+    {
+      "score": 55,
+      "title": "AI Engineer",
+      "company": "Constems-AI"
+    },
+    {
+      "score": 53,
+      "title": "Database Support Engineer (Japanese Speaking)",
+      "company": "Supabase"
+    },
+    {
+      "score": 51,
+      "title": "Embedded Data Scientist, Chanakya",
+      "company": "Sarvam AI"
+    }
+  ],
+  "relevant_in_bottom_20": [
+    {
+      "score": 0,
+      "title": "Programmer/Analyst",
+      "company": "Amazon"
+    },
+    {
+      "score": 0,
+      "title": "AI Engineer",
+      "company": "Constems-AI"
+    },
+    {
+      "score": 0,
+      "title": "Application Engineer - I",
+      "company": "Vanguard"
+    },
+    {
+      "score": 0,
+      "title": "Full Stack Developer",
+      "company": "Renan Partners Pvt Ltd"
+    }
+  ]
+}

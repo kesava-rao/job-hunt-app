@@ -1,0 +1,115 @@
+{
+  "filters": {
+    "sample": 100,
+    "relevant_in_sample": 39,
+    "kept": 96,
+    "dropped": 4,
+    "dropped_irrelevant": 4,
+    "dropped_relevant": 0,
+    "relevant_share_before": 0.39,
+    "relevant_share_after": 0.40625
+  },
+  "ranking": {
+    "match score": {
+      "p@10": 0.5,
+      "p@20": 0.6,
+      "avg_precision": 0.5621250820816996,
+      "auc": 0.6648672964462438
+    },
+    "old keyword score": {
+      "p@10": 0.5,
+      "p@20": 0.45,
+      "avg_precision": 0.4784331733179771,
+      "auc": 0.5553306342780027
+    },
+    "newest first": {
+      "p@10": 0.3,
+      "p@20": 0.45,
+      "avg_precision": 0.41722845594280994,
+      "auc": 0.5321637426900585
+    },
+    "random order": {
+      "p@10": 0.1,
+      "p@20": 0.2,
+      "avg_precision": 0.3750068367236535,
+      "auc": 0.4682860998650472
+    },
+    "base rate": {
+      "p@10": 0.40625,
+      "p@20": 0.40625,
+      "avg_precision": 0.40625,
+      "auc": 0.5
+    }
+  },
+  "by_description": {
+    "with_description": {
+      "n": 47,
+      "relevant": 16,
+      "auc": 0.7288306451612904
+    },
+    "title_only": {
+      "n": 49,
+      "relevant": 23,
+      "auc": 0.7583612040133779
+    }
+  },
+  "irrelevant_in_top_20": [
+    {
+      "score": 85,
+      "title": "AI/ML With Python AWS",
+      "company": "PRIMUS Global Technologies"
+    },
+    {
+      "score": 80,
+      "title": "Automation Solutions Specialist",
+      "company": "Spencer Stuart"
+    },
+    {
+      "score": 68,
+      "title": "AI/ML Ops Engineer (LLM Training & Data Science)",
+      "company": "Peppy Panda Health"
+    },
+    {
+      "score": 65,
+      "title": "ML Engineer",
+      "company": "Kasmoprav"
+    },
+    {
+      "score": 65,
+      "title": "Machine Learning Engineer II - Backend",
+      "company": "InMobi"
+    },
+    {
+      "score": 59,
+      "title": "Junior DevOps Engineer",
+      "company": "One Stack Solution Pvt. Ltd."
+    },
+    {
+      "score": 56,
+      "title": "IT & AI Systems Engineer",
+      "company": "Habitat design and arts pvt ltd"
+    },
+    {
+      "score": 55,
+      "title": "AI/ML Engineer \u2013 Generative AI & Agentic AI",
+      "company": "TueSpot Solutions"
+    }
+  ],
+  "relevant_in_bottom_20": [
+    {
+      "score": 10,
+      "title": "Associate- Back end Engineer(PEG)",
+      "company": "Bain & Company"
+    },
+    {
+      "score": 6,
+      "title": "Data API Engineer",
+      "company": "Supabase"
+    },
+    {
+      "score": 0,
+      "title": "Fullstack Developer",
+      "company": "Depex Technologies"
+    }
+  ]
+}

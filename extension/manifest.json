@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Job Hunt Autofill",
+  "version": "1.0.0",
+  "description": "Fills job application forms from your local Job Hunt profile. Never submits anything.",
+  "action": { "default_popup": "popup.html", "default_title": "Fill this application" },
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": [
+    "http://127.0.0.1:8000/*",
+    "https://boards.greenhouse.io/*",
+    "https://job-boards.greenhouse.io/*",
+    "https://jobs.lever.co/*",
+    "https://jobs.ashbyhq.com/*",
+    "https://*.myworkdayjobs.com/*"
+  ]
+}

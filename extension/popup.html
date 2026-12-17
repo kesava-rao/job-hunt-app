@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --bg: #ffffff; --fg: #13201c; --muted: #5b6b66; --accent: #0d7a63; --line: #d5dedb; --warn: #b25e00; color-scheme: light dark }
+  @media (prefers-color-scheme: dark) { :root { --bg: #17201d; --fg: #e4ece9; --muted: #92a39d; --accent: #3cc6a3; --line: #2c3a36; --warn: #f0a54a } }
+  body { margin: 0; width: 320px; padding: 14px; background: var(--bg); color: var(--fg); font: 14px/1.45 "Segoe UI", system-ui, sans-serif }
+  h1 { font-size: 15px; margin: 0 0 4px }
+  p { margin: 0 0 10px; color: var(--muted); font-size: 12px }
+  button { width: 100%; padding: 9px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer }
+  button:disabled { opacity: .5; cursor: default }
+  #out { margin-top: 10px; font-size: 13px; white-space: pre-wrap }
+  .warn { color: var(--warn) }
+  .muted { color: var(--muted); font-size: 12px }
+  a { color: var(--accent) }
+</style>
+</head>
+<body>
+  <h1>Job Hunt Autofill</h1>
+  <p id="status">Checking the local server…</p>
+  <button id="fill" disabled>Fill this page</button>
+  <div id="out"></div>
+  <p class="muted" style="margin-top:10px">Review every field before you submit. Upload your resume yourself; browsers don't let extensions attach files.</p>
+  <script src="popup.js"></script>
+</body>
+</html>

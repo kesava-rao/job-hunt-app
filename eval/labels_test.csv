@@ -1,0 +1,101 @@
+id,title,company,location,source,relevant,reason
+ed3d00696dc4,"AI Engineer, Associate",Opella Healthcare Group,"Hyderabad, Telangana",python-job-scraper,1,
+0414d7717c83,"Software Engineer, Spanner Data Protection, Infra Spanner",Google,"Bengaluru, Karnataka",python-job-scraper,1,
+8fee7d599467,Cloud Engineer,Cisco,Greater Hyderabad Area,python-job-scraper,0,cloud infra
+4a176964c0e1,Software Engineers,MixRank (YC S11),100% Remote (Global),HN Who is hiring,1,
+0af823b5100d,AI/ML Engineer,Kadel Labs,"KA, India",JobSpy,1,
+c639263835ed,"Platform Engineer, AI Infrastructure",Sarvam AI,"Bengaluru, Chennai",Company boards,1,
+c5bcbff1f650,Python Backend/API Developer,Capco,"Bengaluru, Karnataka, India",python-job-scraper,1,
+b50ab72a8fcd,Software Engineer - BE,airtel,"Gurgaon, Haryana, India",JobSpy,1,
+cd6fa75174f2,AI / ML Engineer,Accenture in India,"Hyderabad, Telangana, India",python-job-scraper,1,
+b68ed890f357,"Forward Deployed Engineer (FDE) - Communications, Media, Entertainment & Games",Databricks,"Atlanta, Georgia; Austin, Texas; Boston, Massachusetts; Chicago, Illinois; Dalla",Company boards,0,US
+e781e4b4428a,Junior QA Engineer / Software Tester,PCDS Infotech,"Mumbai, Maharashtra",python-job-scraper,0,"QA, Mumbai"
+ca8da0dca833,"Software Engineer, Backend (Node.js)",Plane,India,Company boards,1,
+df86b8b174a9,"🌍 Junior Machine Learning Engineer, Remote- Contract",Xperteez Technology,Worldwide,Remote boards,0,part-time contract
+9e2588fbf0d8,"Software Engineer, Payin",Stripe,Bengaluru,Company boards,1,
+67daaa6b44e2,Python Full Stack Developer,Immersive Infotech Pvt Ltd,"Remote, India",JobSpy,1,
+6ba580b9d3db,Software Engineer II B - GBS IND,Bank of America,"Hyderabad, Telangana, India",python-job-scraper,0,level II
+27125fda5dc4,Software Engineer I,Cvent,"HR, India",JobSpy,1,
+b6402a40d40c,Security Engineer 2,FamPay,Bengaluru,Company boards,0,"security, level 2"
+3f9a7ee9cf56,Syn Developer,Macquarie Group,"HR, India",JobSpy,0,niche
+acceb5f06f6e,Software Engineer,Sage,"KA, India",JobSpy,1,
+3ed1644a0eca,Next.js Developer,Thaver Tech Pvt Ltd,"Faridabad, Haryana",python-job-scraper,0,"Faridabad, frontend"
+1518ea95a7e6,"Embedded Data Scientist, Chanakya",Sarvam AI,Delhi,Company boards,0,"Delhi, data science"
+500106153987,Software Engineer,PFI Innovation Centre India,"Gurugram, Haryana",python-job-scraper,1,
+c1fd0f200678,AI INTEGRATION ENGINEER L3,Wipro Limited,"Chennai, Tamil Nadu",python-job-scraper,0,"Chennai, L3"
+f912b5aa5fa9,Talent Acquisition Intern,Paytm,"Gurugram, Haryana",Company boards,0,recruiting intern
+d4f3cca52ef7,AI & AR/VR Engineer,Saradhi Applied Research,"HR, India",JobSpy,1,
+54ce3203e30c,Software Engineer,Info Edge,"Noida, India",JobSpy,1,
+671eb70cb05f,SDK Engineer - Python,Supabase,"Remote, Global",Company boards,1,
+41942341518f,AI and Data Engineering Interm,Warrous,India,JobSpy,1,
+8c9132f2070f,QA Engineer,Techvunex innovations,"Noida, Uttar Pradesh",python-job-scraper,0,QA
+6997e5e0e24a,Software Engineer ( AI),DHL,"Chennai, Tamil Nadu",python-job-scraper,0,Chennai
+ac71ff643e02,TGT - Computer Science,Educare Solution Ventures,"UP, India",JobSpy,0,school teacher
+daabfedef5c0,Backend Developer,AiStrike,"Pune District, Maharashtra, India",JobSpy,0,Pune
+bd0de2709975,ML Engineer AI OPS (B6),Standard Chartered Bank,"KA, India",JobSpy,1,
+0c1cc28359b2,Backend Engineer (Python),Xloud Technologies,"New Delhi, Delhi, India",JobSpy,0,Delhi
+f8aec948a01d,AI Engineer,Crisil,India,python-job-scraper,1,
+e703a78f27ce,Product Security Engineer,Supabase,"Remote, Global",Company boards,0,security
+0a1c2e8e92eb,QA Automation Engineer,Euphoric Thought Technologies Pvt Ltd,"Noida, India",JobSpy,0,QA
+608a2bebd53f,Software Engineer – Quality Assurance (IoT Mobile App & Firmware Testing),DesignNex Technologies,"UP, India",JobSpy,0,QA
+62a1c2d11dfd,WE ARE HIRING – AI PROGRAMME LECTURERS,Actiive Tech Networks,"Remote, India",JobSpy,0,lecturer
+1fec94fb56f7,Engineer,NLI Packaging Machines,"Gurugram(Udyog Vihar Phase 4), India",JobSpy,0,mechanical
+68119aaf8898,Programmer/Analyst,Amazon,"Gurugram, Haryana, India",JobSpy,1,
+f290f381fb63,Software Development Engineer Intern,LegitBytes,"Mohali, Punjab",python-job-scraper,0,Mohali
+ada58f9e031e,fraud analytics engineer,CRED,bengaluru,Company boards,0,analytics
+3b099306fdfc,AI Engineer,Constems-AI,"UP, India",JobSpy,1,
+3440d6d89d6d,AI Development Engineer,Proximity Works,India (remote),Remote boards,1,
+04a5b6ff77c3,T&T | Engineering | Data Orchestration engineer | Consultant | Bengaluru,Deloitte,"Bengaluru, Karnataka",python-job-scraper,0,data engineering
+44cc41eb84a4,"Advanced Engineer – AI/ML, Time Series, Health Sensing",Harman,"KA, India",JobSpy,0,'Advanced' = mid level
+047890b2b6aa,Software Developer II,MyKaarma,"UP, India",JobSpy,0,level II
+d67532d4cf5c,Python Developer,CSC,"KA, India",JobSpy,0,senior per description
+b6c6e4c24ef9,Generative AI Engineer (6-10 Years),KPMG India,"New Delhi, Delhi, India",JobSpy,0,6-10 yrs
+654c9d104ada,AWS - Terraform Engineer,Relevance Labs,"Remote, India",JobSpy,0,cloud infra
+333e1beb5e2f,Software Engineer,CredHive,"New Delhi, Delhi, India",JobSpy,0,Delhi
+d20896a3d243,Application Engineer - I,Vanguard,"Hyderabad, Telangana, India",JobSpy,1,
+bef40607d556,Software Development Engineer II,JioStar,Greater Bengaluru Area,python-job-scraper,0,level II
+3c4c9de9ed5b,Database Support Engineer (Japanese Speaking),Supabase,"Remote, APAC",Company boards,0,support
+18b121fa0a94,Jr. Quantum Product Engineer - AI and Data Science Engineer II,Deloitte,"TS, India",JobSpy,0,level II
+fac8665d4f11,Software Engineer,PayPal,"Bengaluru, Karnataka, India",python-job-scraper,1,
+5a2777a3d0d7,Python Developer (Backend) - Bengaluru,Omnissa,"Bengaluru, Karnataka, India",JobSpy,1,
+9f7d2a4702e7,AI Research Intern,Proofpoint,"TS, India",JobSpy,1,
+52f3b1315940,"Software Engineer III - (Java, Spring Boot , AWS)",JPMorganChase,"Hyderabad, Telangana, India",python-job-scraper,0,level III
+c562c2778536,Software Engineer II,Microsoft,"Hyderabad, Telangana",python-job-scraper,0,level II
+d0909ee0a7a2,Software Engineer II,Lloyds Technology Centre,"Hyderabad, Telangana",python-job-scraper,0,level II
+4bd6b61dca44,SDE2 - API Platform,Sarvam AI,Bengaluru,Company boards,0,SDE2
+ac441586b1e9,Software Developer,Cyient,"Bengaluru, Karnataka, India",JobSpy,1,
+f0ef2d85cca4,Quality Assurance Engineer,GitLab,"Bangalore, India",Company boards,0,QA
+3dae644fb1b5,Full Stack Developer,Renan Partners Pvt Ltd,"TS, India",JobSpy,1,
+28d858177080,Software Development Engineer C++,ROHDE & SCHWARZ GmbH & Co. KG,"Delhi, Delhi",python-job-scraper,0,"Delhi, C++"
+684e6ffeb100,Machine Learning Engineer (L3),Twilio,Remote - India,Company boards,0,L3
+719a55bab998,React & Python Developer,Luxoft,"HR, India",JobSpy,1,
+4dc8c7753570,"Software Engineer II, Google Cloud",Google,"Bengaluru, Karnataka",python-job-scraper,0,level II
+c192a7c16816,Personalized Support Engineer,Twilio,Remote - India,Company boards,0,support
+203df6409e68,Developer II - Application Engineer,Hollister Global Business Services India Private L,"Gurgaon, India",JobSpy,0,level II
+da839a82d37b,Forward Deployed Engineer,ANTINO LABS PRIVATE LIMITED,"HR, India",JobSpy,1,
+7fa187465a06,Demo Engineering Developer,Okta,"Bengaluru, India",Company boards,0,pre-sales demo
+eea0be7ac282,German,Innodata India,India,JobSpy,0,language role
+40dc06c1d435,Forward Deployed Engineer - II,Info Edge India Ltd,"UP, India",JobSpy,0,"level II, 3-5 yrs"
+6653c34ed96e,AI Engineer,Wipro Limited,"Hyderabad, Telangana",python-job-scraper,1,
+6f062b49658f,Applied AI Engineer,Nextpower,"Hyderabad, Telangana, India",python-job-scraper,0,5-8 yrs
+af18bf916452,DPDP Tool Developer,Kaizen Nextgen Private Limited,"UP, India",JobSpy,0,niche compliance tool
+38989b36f948,Software Developer Intern,Techverzing Technologies,"Janakpuri, Delhi",python-job-scraper,0,Delhi
+1cef82803472,"AI Engineer (Generative AI, LLMs, RAG & Agentic AI)",RiseUpp,"Bengaluru, Karnataka, India",JobSpy,1,
+8f37f75f48a9,Full Stack Engineer,Zimmer Biomet,"Bengaluru, India",JobSpy,1,
+039711dcb38e,Multigres Engineer,Supabase,Anywhere,Remote boards,0,database internals
+c4ea9a050778,Automation Solutions Specialist,Spencer Stuart,"HR, India",JobSpy,0,Power Apps
+36bbc2d9f738,Software Engineer II,Telstra Business Technology Centre Perth South,"Bengaluru, Karnataka",python-job-scraper,0,level II
+994ab3eab8cc,Gen AI Developer,Depex Technologies,"UP, India",JobSpy,1,
+1c0f85f067b6,Google Cloud AI/ML Engineer,Synthlane Technologies Private Limited,India (remote),Remote boards,1,
+caa20e50d6ab,Forward Deployed Engineer,BeGiG,"Remote, India",JobSpy,1,
+dfa761896d4c,Intern,IQVIA,"Noida, Uttar Pradesh",python-job-scraper,1,
+5cec2bd5b915,Junior Java / Spring Boot Developer,PCDS Infotech,"Mumbai, Maharashtra",python-job-scraper,0,"Java, Mumbai"
+30cbfcb1fcce,Java Python React AWS Developer,Capgemini,"Bengaluru, Karnataka",python-job-scraper,1,
+e3e664582e79,QA Engineer (Boomi Integration + Manual & Automation Testing),METADESIGN SOLUTIONS,"Gurgaon, India",JobSpy,0,QA
+6a1ec70b2aa8,"Software Engineer, Financial Business Insights",Stripe,"Bengaluru, India",Company boards,1,
+a960a26d174a,Java Developer,Plasma Softech,"Noida(B Block Sector 6), India",JobSpy,0,Java
+961f0a22f7e4,FinOps Engineer,Supabase,"Remote, Global",Company boards,0,FinOps
+a8a82f8b20dd,AI Engineer,Constems-AI,"Noida, Uttar Pradesh",python-job-scraper,0,3+ yrs
+cf72d543fae6,Deep Learning Research Engineer,HackerRank,"Hybrid in Bangalore, India",Company boards,1,
+3fe601e1ea61,Machine Learning Engineer - (Founding ML Hire),Trackier,India (remote),Remote boards,0,founding hire = experienced
+492456cafd9a,Junior PHP Developer,Aarushi Infotech,"Noida, Uttar Pradesh, India",JobSpy,0,PHP

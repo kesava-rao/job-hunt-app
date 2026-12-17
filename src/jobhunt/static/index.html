@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Job Hunt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one working column (max 1100px); header strip with countdown + weekly quota, tabbed views below. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --sunk: #e9eeec; --fg: #13201c; --muted: #5b6b66; --line: #d5dedb;
+  --accent: #0d7a63; --accent-fg: #ffffff; --accent-soft: #d6efe8;
+  --warn: #b25e00; --warn-soft: #fbe8cf; --bad: #b3261e; --bad-soft: #f8dcd9; --good: #1f7a2e; --good-soft: #d9f0dc;
+  --info: #2d5bb8; --info-soft: #dce6f8;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1513; --surface: #17201d; --sunk: #1e2a26; --fg: #e4ece9; --muted: #92a39d; --line: #2c3a36;
+  --accent: #3cc6a3; --accent-fg: #07211a; --accent-soft: #163a31;
+  --warn: #f0a54a; --warn-soft: #3a2a14; --bad: #f08a82; --bad-soft: #3d1c1a; --good: #7fd18b; --good-soft: #193320;
+  --info: #8fb0f2; --info-soft: #1b2843; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1513; --surface: #17201d; --sunk: #1e2a26; --fg: #e4ece9; --muted: #92a39d; --line: #2c3a36;
+  --accent: #3cc6a3; --accent-fg: #07211a; --accent-soft: #163a31;
+  --warn: #f0a54a; --warn-soft: #3a2a14; --bad: #f08a82; --bad-soft: #3d1c1a; --good: #7fd18b; --good-soft: #193320;
+  --info: #8fb0f2; --info-soft: #1b2843; color-scheme: dark }
+
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body); }
+
+/* fetch panel */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; display: grid; gap: 16px }
+.panel .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px }
+.panel label { display: grid; gap: 4px; font-size: 13px; font-weight: 600 }
+.panel textarea, .panel select, .panel input[type=number] { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-weight: 400 }
+.panel fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; display: grid; gap: 8px; margin: 0 }
+.panel legend { font-size: 13px; font-weight: 600; padding: 0 4px }
+.check { display: flex !important; gap: 8px; align-items: flex-start; font-weight: 400 !important }
+.check small { color: var(--muted); display: block }
+.hint { font-size: 12px; color: var(--muted); font-weight: 400 }
+pre.log { background: var(--sunk); border-radius: 8px; padding: 12px; font: 12px/1.6 var(--mono); max-height: 320px; overflow: auto; margin: 0; white-space: pre-wrap }
+.btnrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.spin { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); animation: pulse 1s infinite alternate }
+@keyframes pulse { to { opacity: .2 } }
+.src { font-size: 11px; color: var(--muted) }
+.toolbar { display: flex; justify-content: flex-end; margin-bottom: 10px }
+.wrap { max-width: 1100px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em }
+a { color: var(--accent) }
+button, input, select, textarea { font: inherit; color: inherit }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums }
+.label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600 }
+
+/* header */
+header { padding-block: 28px 18px; border-bottom: 1px solid var(--line); background: var(--surface) }
+.head { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; justify-content: space-between }
+.head h1 { font-size: clamp(28px, 4vw, 40px) }
+.head p { margin: 4px 0 0; color: var(--muted) }
+.countdown { display: flex; align-items: baseline; gap: 10px }
+.countdown .num { font-size: 44px; line-height: 1; color: var(--accent) }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 22px }
+.stat { background: var(--sunk); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 4px }
+.stat .num { font-size: 22px }
+.stat.alert .num { color: var(--warn) }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden }
+.bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .3s }
+
+/* tabs */
+nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line) }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg) }
+.tabrow { display: flex; gap: 4px; overflow-x: auto }
+.tabrow a { padding: 12px 14px; text-decoration: none; color: var(--muted); font-weight: 600; border-bottom: 2px solid transparent; white-space: nowrap }
+.tabrow a[aria-current="page"] { color: var(--fg); border-color: var(--accent) }
+.tabrow .count { font-family: var(--mono); font-size: 12px; background: var(--sunk); padding: 1px 7px; border-radius: 99px; margin-left: 6px }
+
+main { padding-block: 20px 60px }
+.note { padding: 10px 14px; border-radius: var(--r); background: var(--info-soft); color: var(--fg); margin-bottom: 16px; font-size: 14px }
+.note.warn { background: var(--warn-soft) }
+
+/* filters */
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px }
+.filters input[type=search], .filters select { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0 }
+.filters input[type=search] { flex: 1 1 220px }
+.chips { display: flex; flex-wrap: wrap; gap: 6px }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 5px 12px; cursor: pointer; font-size: 13px; font-weight: 500 }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent) }
+.meta-line { color: var(--muted); font-size: 13px; margin-bottom: 10px }
+
+/* job rows */
+.list { display: grid; gap: 10px }
+.job { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; grid-template-columns: 48px 1fr auto; gap: 14px; align-items: start }
+.job > div { min-width: 0 }
+.fit { width: 48px; height: 48px; border-radius: 8px; display: grid; place-items: center; font-family: var(--mono); font-size: 16px; background: var(--sunk); color: var(--muted) }
+.fit.hi { background: var(--accent-soft); color: var(--accent) }
+.fit.mid { background: var(--info-soft); color: var(--info) }
+.fit small { display: block; font-size: 9px; letter-spacing: .06em; margin-top: -6px; font-family: var(--body); text-transform: uppercase }
+.job h3 { font-family: var(--body); font-size: 16px; font-weight: 600 }
+.job h3 a { color: var(--fg); text-decoration: none }
+.job h3 a:hover { color: var(--accent); text-decoration: underline }
+.sub { color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 2px }
+.sub b { color: var(--fg); font-weight: 600 }
+.snip { font-size: 13px; color: var(--muted); margin: 6px 0 0; overflow-wrap: anywhere }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 13px; font-weight: 600 }
+.btn:hover { border-color: var(--accent) }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg) }
+.btn.ghost { border-color: transparent; color: var(--muted) }
+.pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--sunk); color: var(--muted); text-transform: uppercase; letter-spacing: .05em }
+.pill.remote { background: var(--accent-soft); color: var(--accent) }
+.pill.s-shortlisted { background: var(--info-soft); color: var(--info) }
+.pill.s-applied { background: var(--accent-soft); color: var(--accent) }
+.pill.s-interview { background: var(--warn-soft); color: var(--warn) }
+.pill.s-offer { background: var(--good-soft); color: var(--good) }
+.pill.s-rejected, .pill.s-skipped { background: var(--bad-soft); color: var(--bad) }
+.empty { text-align: center; padding: 40px 16px; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--r) }
+.more { margin-top: 14px; text-align: center }
+
+/* pipeline */
+.board { display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 8px }
+.col { background: var(--sunk); border-radius: var(--r); padding: 10px; display: grid; gap: 8px; align-content: start; min-width: 0 }
+.col h2 { font-size: 15px; display: flex; justify-content: space-between; align-items: center; padding: 2px 4px }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; gap: 8px; min-width: 0 }
+.card.due { border-color: var(--warn); box-shadow: inset 3px 0 0 var(--warn) }
+.card h3 { font-family: var(--body); font-size: 14px; font-weight: 600; overflow-wrap: anywhere }
+.card h3 a { color: var(--fg) }
+.card .sub { font-size: 12px }
+.card select, .card input, .card textarea { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; font-size: 13px }
+.card textarea { resize: vertical; min-height: 34px }
+.card .row { display: grid; grid-template-columns: 1fr; gap: 6px }   /* stacked: side by side, the date box squeezed the stage menu to nothing */
+.card label { font-size: 11px; color: var(--muted); display: grid; gap: 2px }
+.duetag { font-size: 11px; color: var(--warn); font-weight: 600 }
+.col .empty { padding: 16px 8px; font-size: 13px }
+@media (max-width: 720px) {
+  .board { grid-template-columns: 1fr; overflow: visible }
+  .job { grid-template-columns: 40px 1fr }
+  .fit { width: 40px; height: 40px; font-size: 14px }
+  .actions { grid-column: 1 / -1; justify-content: flex-start }
+}
+
+/* form */
+form.add { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; display: grid; gap: 14px; max-width: 640px }
+form.add .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px }
+form.add label { display: grid; gap: 4px; font-size: 13px; font-weight: 600 }
+form.add input, form.add select, form.add textarea { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-weight: 400 }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 8px 16px; border-radius: 99px; font-size: 14px; z-index: 20 }
+/* matched skills on cards */
+.skills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px }
+.skills span { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-weight: 600 }
+.skills span.gap { background: var(--warn-soft); color: var(--warn) }
+
+/* apply kit drawer */
+.drawer-bg { position: fixed; inset: 0; background: rgb(0 0 0 / .35); z-index: 30 }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(640px, 100%); background: var(--surface); z-index: 31; overflow-y: auto;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)) 20px;
+  border-left: 1px solid var(--line); display: grid; gap: 18px; align-content: start }
+.drawer header { padding: 0; border: 0; background: none; display: flex; justify-content: space-between; gap: 12px; align-items: flex-start }
+.drawer h2 { font-size: 22px }
+.drawer h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-family: var(--body); margin-bottom: 6px }
+.drawer section { display: grid; gap: 8px }
+.copybox { position: relative; background: var(--sunk); border-radius: 8px; padding: 12px 12px 12px 14px; white-space: pre-wrap; font-size: 14px; overflow-wrap: anywhere }
+.copybox .btn { position: absolute; top: 8px; right: 8px; padding: 3px 10px; font-size: 12px }
+.copybox .q { font-weight: 600; display: block; margin-bottom: 4px; padding-right: 70px }
+.proj { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 14px }
+.proj b { display: block }
+.drawer textarea { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 14px }
+.bigmatch { font-family: var(--mono); font-size: 34px; color: var(--accent); line-height: 1 }
+
+/* profile editor */
+.pform { display: grid; gap: 22px }
+.pform section { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; display: grid; gap: 12px }
+.pform h2 { font-size: 18px }
+.pform .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+.pform label { display: grid; gap: 4px; font-size: 13px; font-weight: 600 }
+.pform input, .pform select, .pform textarea { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 14px; font-weight: 400; width: 100%; min-width: 0 }
+.rows { display: grid; gap: 8px }
+.srow { display: grid; grid-template-columns: minmax(120px, 1.2fr) 130px minmax(120px, 2fr) auto; gap: 8px; align-items: center }
+.arow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; border-top: 1px solid var(--line); padding-top: 10px }
+.item { border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 10px; background: var(--bg) }
+.item .grid input, .item textarea { background: var(--surface) }
+.savebar { position: sticky; bottom: env(safe-area-inset-bottom, 0px); background: var(--bg); padding-block: 12px; display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--line) }
+@media (max-width: 720px) { .srow { grid-template-columns: 1fr 1fr } }
+
+/* more sites */
+.sites { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px }
+.site { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; display: grid; gap: 6px; align-content: start }
+.site h3 { font-size: 16px }
+.site .hint { margin-top: -4px }
+.site a { font-size: 14px; text-decoration: none }
+.site a:hover { text-decoration: underline }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <div class="label">Backend · Applied AI · Python</div>
+        <h1>Job Hunt</h1>
+        <p>Fresher tech jobs from job boards, company careers pages and remote boards, scored against your profile.</p>
+      </div>
+      <div class="countdown" id="countdown" hidden><span class="num" id="daysLeft">–</span><span class="label" id="daysLabel"></span></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="label">Applied this week</span><span class="num" id="stWeek">0 / 25</span><div class="bar"><i id="stWeekBar" style="width:0%"></i></div></div>
+      <div class="stat"><span class="label">Applied total</span><span class="num" id="stApplied">0</span></div>
+      <div class="stat"><span class="label">Interviews</span><span class="num" id="stInterview">0</span></div>
+      <div class="stat"><span class="label">Offers</span><span class="num" id="stOffer">0</span></div>
+      <div class="stat" id="stDueBox"><span class="label">Follow-ups due</span><span class="num" id="stDue">0</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Views">
+  <div class="wrap tabrow">
+    <a href="#discover" data-view="discover">Discover<span class="count" id="cDiscover">0</span></a>
+    <a href="#pipeline" data-view="pipeline">Pipeline<span class="count" id="cPipeline">0</span></a>
+    <a href="#profile" data-view="profile">My profile</a>
+    <a href="#sites" data-view="sites">More sites</a>
+    <a href="#fetch" data-view="fetch">Fetch jobs<span class="spin" id="fetchSpin" hidden style="margin-left:8px"></span></a>
+    <a href="#add" data-view="add">Add application</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div id="saveNote" class="note warn" hidden>Can't reach the local server. Make sure start.bat is still running, then reload.</div>
+
+  <section id="v-discover">
+    <div class="filters">
+      <input type="search" id="q" placeholder="Search title, company, skill…" aria-label="Search jobs">
+      <select id="site" aria-label="Source">
+        <option value="">All sources</option>
+      </select>
+      <select id="minMatch" aria-label="Minimum match">
+        <option value="0">Any match</option>
+        <option value="40" selected>40%+ match</option>
+        <option value="60">60%+ match</option>
+        <option value="75">75%+ match</option>
+      </select>
+      <select id="sort" aria-label="Sort">
+        <option value="fit">Best match first</option>
+        <option value="new">Newest first</option>
+      </select>
+      <div class="chips" id="locChips" role="group" aria-label="Location">
+        <button class="chip" data-loc="hyderabad" aria-pressed="false">Hyderabad</button>
+        <button class="chip" data-loc="bengaluru" aria-pressed="false">Bengaluru</button>
+        <button class="chip" data-loc="ncr" aria-pressed="false">Gurugram / Noida</button>
+        <button class="chip" data-loc="remote" aria-pressed="false">Remote</button>
+      </div>
+    </div>
+    <div class="meta-line" id="discoverMeta">Loading jobs…</div>
+    <div class="list" id="jobList"></div>
+    <div class="more"><button class="btn" id="moreBtn" hidden>Show 30 more</button></div>
+  </section>
+
+  <section id="v-pipeline" hidden>
+    <div class="toolbar"><a class="btn" href="/api/tracker.csv">Export applications (CSV)</a></div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section id="v-fetch" hidden>
+    <div class="panel">
+      <h2>Fetch new jobs</h2>
+      <div class="grid">
+        <fieldset id="srcBox">
+          <legend>Sources</legend>
+        </fieldset>
+        <label>Posted within
+          <select id="hours"><option value="24">Last 24 hours</option><option value="72" selected>Last 3 days</option><option value="168">Last 7 days</option><option value="336">Last 14 days</option></select>
+          <span class="hint">Job boards take 5–10 minutes; the free feeds take about a minute. Company boards list every open role, so the date limit doesn't apply to them. LinkedIn may block some searches; the rest still come through.</span>
+        </label>
+      </div>
+      <label>Company careers boards (one per line: ats:slug:Name, where ats is greenhouse, lever or ashby)
+        <textarea id="cfgCompanies" rows="6" spellcheck="false"></textarea>
+        <span class="hint">Find a company's slug in its careers page address, e.g. jobs.lever.co/<b>cred</b> → lever:cred:CRED, or boards.greenhouse.io/<b>groww</b> → greenhouse:groww:Groww.</span>
+      </label>
+      <div class="grid">
+        <label>Search terms (one per line)<textarea id="cfgTerms" rows="6"></textarea></label>
+        <label>Cities (one per line)<textarea id="cfgLocs" rows="6"></textarea>
+          <span class="check"><input type="checkbox" id="cfgRemote"> Also search remote roles across India</span></label>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" id="runBtn">Fetch jobs now</button>
+        <button class="btn" id="saveCfgBtn">Save search settings</button>
+        <span class="hint" id="runState"></span>
+      </div>
+      <pre class="log" id="log" hidden></pre>
+    </div>
+  </section>
+
+  <section id="v-profile" hidden>
+    <form class="pform" id="pform">
+      <section>
+        <h2>About you</h2>
+        <div class="grid" id="pBasics"></div>
+        <label>Summary<textarea id="p_summary" rows="3"></textarea></label>
+      </section>
+      <section>
+        <h2>Job preferences</h2>
+        <div class="grid" id="pPrefs"></div>
+      </section>
+      <section>
+        <h2>Skills</h2>
+        <p class="hint">Matching weighs strong skills 3×, working 2×, familiar 1×. Aliases are other words a job post might use for the same skill.</p>
+        <div class="rows" id="pSkills"></div>
+        <div><button type="button" class="btn" id="addSkill">Add skill</button></div>
+      </section>
+      <section>
+        <h2>Projects</h2>
+        <p class="hint">Stack and keywords decide which project the apply kit puts forward for each job. The first bullet goes into your pitch.</p>
+        <div class="rows" id="pProjects"></div>
+        <div><button type="button" class="btn" id="addProject">Add project</button></div>
+      </section>
+      <section>
+        <h2>Experience</h2>
+        <div class="rows" id="pExperience"></div>
+        <div><button type="button" class="btn" id="addExp">Add experience</button></div>
+      </section>
+      <section>
+        <h2>Education</h2>
+        <div class="rows" id="pEducation"></div>
+        <div><button type="button" class="btn" id="addEdu">Add education</button></div>
+      </section>
+      <section>
+        <h2>Saved answers</h2>
+        <p class="hint">Reused for common application questions. You can use {company}, {role}, {top_skills} and {project}; the apply kit fills them in for each job.</p>
+        <div class="rows" id="pAnswers"></div>
+        <div><button type="button" class="btn" id="addAnswer">Add answer</button></div>
+      </section>
+      <div class="savebar">
+        <button class="btn primary" type="submit">Save profile</button>
+        <span class="hint">Matches update right after you save.</span>
+      </div>
+    </form>
+  </section>
+
+  <section id="v-sites" hidden>
+    <p class="meta-line">These sites need a login or have no public feed, so they can't be fetched automatically. Each link opens a search built from your preferred roles and cities. Log what you apply to in Add application.</p>
+    <div class="sites" id="siteGrid"></div>
+  </section>
+
+  <section id="v-add" hidden>
+    <form class="add" id="addForm">
+      <h2>Log an application you found elsewhere</h2>
+      <div class="grid">
+        <label>Role<input id="fTitle" required placeholder="Backend Engineer (Python)"></label>
+        <label>Company<input id="fCompany" required placeholder="Company name"></label>
+        <label>Job link<input id="fUrl" type="url" placeholder="https://…"></label>
+        <label>Location<input id="fLoc" placeholder="Remote / Bengaluru"></label>
+        <label>Source<select id="fSource"><option>Wellfound</option><option>Cutshort</option><option>Instahyre</option><option>YC Work at a Startup</option><option>LinkedIn</option><option>Naukri</option><option>Referral</option><option>Cold email</option><option>Company site</option><option>Other</option></select></label>
+        <label>Status<select id="fStatus"><option value="applied">Applied</option><option value="shortlisted">Shortlisted</option><option value="interview">Interview</option><option value="offer">Offer</option></select></label>
+      </div>
+      <label>Notes<textarea id="fNotes" rows="3" placeholder="Referral from…, salary range, contact person"></textarea></label>
+      <div><button class="btn primary" type="submit">Add to pipeline</button></div>
+    </form>
+  </section>
+</main>
+<div class="drawer-bg" id="drawerBg" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="Apply kit" role="dialog">
+  <header>
+    <div>
+      <div class="label" id="kSub"></div>
+      <h2 id="kTitle"></h2>
+    </div>
+    <button class="btn ghost" id="kClose" aria-label="Close apply kit">Close</button>
+  </header>
+  <div class="btnrow">
+    <span class="bigmatch" id="kMatch"></span><span class="label">match</span>
+    <span class="label" id="kWhy" title="How the match score adds up"></span>
+    <a class="btn primary" id="kOpen" target="_blank" rel="noopener">Open job posting</a>
+    <button class="btn" id="kApplied">Mark applied</button>
+  </div>
+  <section><h3>Your skills it mentions</h3><div class="skills" id="kSkills"></div></section>
+  <section id="kGapsBox"><h3>It also mentions (not in your profile)</h3><div class="skills" id="kGaps"></div></section>
+  <section><h3>Projects to talk about</h3><div class="rows" id="kProjects"></div></section>
+  <section><h3>Cover note / pitch</h3><div id="kPitch"></div></section>
+  <section>
+    <h3>Tailor with Claude</h3>
+    <p class="hint">Paste the form's custom questions (optional). Claude writes a cover note and answers using only your profile. Needs ANTHROPIC_API_KEY set before start.bat.</p>
+    <textarea id="kQuestions" rows="3" placeholder="Why do you want to work here?&#10;Describe a challenging bug you fixed."></textarea>
+    <div class="btnrow"><button class="btn" id="kTailor">Tailor with Claude</button><span class="hint" id="kTailorState"></span></div>
+    <div id="kTailored"></div>
+  </section>
+  <section><h3>Saved answers, filled in for this job</h3><div class="rows" id="kAnswers"></div></section>
+  <p class="hint">The browser extension's Fill button uses this job's cover note for cover-letter boxes.</p>
+</aside>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+  // Both come from My profile > Job preferences; the countdown only shows when a target date is set.
+  const prefs = () => (profile && profile.preferences) || {};
+  const weekTarget = () => Math.max(1, parseInt(prefs().weekly_goal, 10) || 25);
+  const STAGES = [
+    ["shortlisted", "Shortlisted"], ["applied", "Applied"], ["interview", "Interview"],
+    ["offer", "Offer"], ["rejected", "Closed"]
+  ];
+  const $ = (id) => document.getElementById(id);
+
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else if (k === "text") el.textContent = v;
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of kids.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c)));
+    return el;
+  }
+  const safeUrl = (u) => (typeof u === "string" && u.startsWith("https://")) ? u : null;
+  const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  let toastT;
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 1800); }
+
+  /* ---------- storage: local FastAPI server (SQLite) ---------- */
+  let tracked = {};          // id -> record
+  const writeChain = {};
+  async function api(path, opts = {}) {
+    const r = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
+    if (!r.ok) { let m = `Request failed (${r.status})`; try { m = (await r.json()).detail || m; } catch {} throw new Error(m); }
+    return r.json();
+  }
+  const offline = () => { $("saveNote").hidden = false; };
+
+  function save(id, rec) {
+    rec.updatedAt = new Date().toISOString();
+    tracked = { ...tracked, [id]: rec };
+    renderAll();
+    writeChain[id] = (writeChain[id] || Promise.resolve())
+      .then(() => api(`/api/tracker/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(rec) }))
+      .then(() => { $("saveNote").hidden = true; })
+      .catch(() => { offline(); toast("Couldn't save. Is the server running?"); });
+  }
+  function remove(id) {
+    const { [id]: _, ...rest } = tracked; tracked = rest; renderAll();
+    writeChain[id] = (writeChain[id] || Promise.resolve())
+      .then(() => api(`/api/tracker/${encodeURIComponent(id)}`, { method: "DELETE" }))
+      .catch(() => { offline(); toast("Couldn't remove. Try again."); });
+  }
+  async function initStore() {
+    try { tracked = await api("/api/tracker"); renderAll(); } catch { offline(); }
+  }
+  async function loadJobs() {
+    try { feed = await api("/api/jobs"); fillSourceFilter(); renderAll(); }
+    catch { $("discoverMeta").textContent = "Couldn't load jobs from the local server."; offline(); }
+  }
+
+  /* ---------- fetch jobs ---------- */
+  let polling = null;
+  const lines = (id) => $(id).value.split("\n").map((s) => s.trim()).filter(Boolean);
+  async function loadConfig() {
+    try {
+      const c = await api("/api/config");
+      $("cfgTerms").value = c.search_terms.join("\n");
+      $("cfgLocs").value = c.locations.join("\n");
+      $("cfgRemote").checked = !!c.include_remote;
+      $("cfgCompanies").value = c.companies.map((x) => `${x.ats}:${x.slug}:${x.name || ""}`).join("\n");
+      const box = $("srcBox"); box.querySelectorAll("label").forEach((l) => l.remove());
+      for (const [key, label] of Object.entries(c.source_labels)) {
+        const note = key === "companies" ? `${c.companies.length} companies` : "";
+        box.append(h("label", { class: "check" }, h("input", { type: "checkbox", id: `src-${key}`, value: key, checked: true }),
+          h("span", {}, label, note ? h("small", { text: note }) : null)));
+      }
+    } catch { offline(); }
+  }
+  function parseCompanies() {
+    return lines("cfgCompanies").map((l) => { const [ats, slug, ...name] = l.split(":"); return { ats: (ats || "").trim().toLowerCase(), slug: (slug || "").trim(), name: name.join(":").trim() || (slug || "").trim() }; });
+  }
+  async function saveConfig(quiet) {
+    await api("/api/config", { method: "PUT", body: JSON.stringify({
+      search_terms: lines("cfgTerms"), locations: lines("cfgLocs"), include_remote: $("cfgRemote").checked,
+      companies: parseCompanies() }) });
+    if (!quiet) { toast("Search settings saved"); loadConfig(); }
+  }
+  function showRun(s) {
+    $("fetchSpin").hidden = !s.running;
+    $("runBtn").disabled = s.running;
+    $("runBtn").textContent = s.running ? "Fetching…" : "Fetch jobs now";
+    if (s.log && s.log.length) { const l = $("log"); l.hidden = false; l.textContent = s.log.join("\n"); l.scrollTop = l.scrollHeight; }
+    $("runState").textContent = s.running ? `${s.seen} listings checked · ${s.added} new so far`
+      : s.finished ? `Last run finished ${new Date(s.finished).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })} · ${s.added} new jobs` : "";
+  }
+  async function poll() {
+    try {
+      const s = await api("/api/refresh");
+      showRun(s);
+      if (s.running) { polling = setTimeout(poll, 1500); }
+      else { polling = null; if (s.finished) { await loadJobs(); } }
+    } catch { offline(); polling = null; }
+  }
+  async function runFetch() {
+    const sources = [...document.querySelectorAll("#srcBox input:checked")].map((i) => i.value);
+    if (!sources.length) { toast("Pick at least one source"); return; }
+    try {
+      await saveConfig(true);
+      showRun(await api("/api/refresh", { method: "POST", body: JSON.stringify({ sources, hours: +$("hours").value }) }));
+      toast("Fetching. New jobs appear in Discover when it's done.");
+      if (!polling) poll();
+    } catch (e) { toast(e.message); }
+  }
+  $("runBtn").addEventListener("click", runFetch);
+  $("saveCfgBtn").addEventListener("click", () => saveConfig().catch((e) => toast(e.message)));
+
+  /* ---------- jobs feed ---------- */
+  let feed = { jobs: [], fetched_at: null };
+  let shown = 30;
+  const locFilter = new Set();
+
+  function setStatus(job, status) {
+    const prev = tracked[job.id] || {};
+    const rec = {
+      title: job.title, company: job.company, url: job.url, location: job.location || "",
+      remote: !!job.remote, site: job.site || prev.site || "", salary: salaryText(job) || prev.salary || "",
+      notes: prev.notes || "", followUp: prev.followUp || "", appliedOn: prev.appliedOn || "",
+      manual: !!prev.manual, status
+    };
+    if (status === "applied" && !rec.appliedOn) { rec.appliedOn = iso(today()); rec.followUp = rec.followUp || iso(addDays(today(), 5)); }
+    save(job.id, rec);
+    toast({ shortlisted: "Shortlisted", applied: "Marked as applied. Follow-up set for 5 days.", skipped: "Skipped" }[status] || "Saved");
+  }
+
+  function salaryText(j) {
+    const lo = parseFloat(j.salary_min), hi = parseFloat(j.salary_max);
+    if (!lo && !hi) return "";
+    const inr = !j.currency || j.currency === "INR";
+    const yr = !j.salary_interval || j.salary_interval === "yearly";
+    if (inr && yr) { const f = (v) => (v / 1e5).toFixed(v >= 1e6 ? 0 : 1); return `₹${lo ? f(lo) : "?"}–${hi ? f(hi) : "?"} LPA`; }
+    if (inr && j.salary_interval === "monthly") { const f = (v) => Math.round(v / 1000) + "k"; return `₹${lo ? f(lo) : "?"}–${hi ? f(hi) : "?"}/mo`; }
+    return `${j.currency || ""} ${lo || "?"}–${hi || "?"} ${j.salary_interval || ""}`.trim();
+  }
+  function ago(s) {
+    if (!s) return "";
+    const d = new Date(s); if (isNaN(d)) return "";
+    const n = Math.round((today() - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+    return n <= 0 ? "today" : n === 1 ? "yesterday" : `${n}d ago`;
+  }
+  function locMatch(j) {
+    if (!locFilter.size) return true;
+    // Indeed gives state codes ("KA, India"), so match those too.
+    const l = `${j.location || ""} ${j.area || ""}`.toLowerCase().trim();
+    return [...locFilter].some((k) =>
+      k === "remote" ? j.remote :
+      k === "ncr" ? /gurgaon|gurugram|noida|delhi|ncr|haryana|^(hr|up|dl),/.test(l) :
+      k === "bengaluru" ? /bengaluru|bangalore|karnataka|^ka,/.test(l) :
+      /hyderabad|telangana|^ts,/.test(l));
+  }
+
+  const srcOf = (j) => (j.sources || [j.source]).filter(Boolean);
+  function fillSourceFilter() {
+    const sel = $("site"), cur = sel.value;
+    const names = [...new Set(feed.jobs.flatMap((j) => [...srcOf(j), j.site && !/careers$/.test(j.site) ? j.site : null]).filter(Boolean))].sort();
+    sel.replaceChildren(h("option", { value: "", text: "All sources" }), ...names.map((n) => h("option", { value: n, text: n })));
+    sel.value = names.includes(cur) ? cur : "";
+  }
+  function renderDiscover() {
+    const q = $("q").value.trim().toLowerCase();
+    const site = $("site").value;
+    const minM = +$("minMatch").value;
+    let list = feed.jobs.filter((j) => !tracked[j.id]);
+    const untracked = list.length;
+    list = list.filter((j) => (!site || j.site === site || srcOf(j).includes(site)) && locMatch(j) && (j.match ?? 0) >= minM &&
+      (!q || `${j.title} ${j.company} ${j.snippet || ""} ${j.location} ${(j.matched || []).join(" ")}`.toLowerCase().includes(q)));
+    if ($("sort").value === "new") list.sort((a, b) => (b.posted || "").localeCompare(a.posted || ""));
+    else list.sort((a, b) => (b.match ?? 0) - (a.match ?? 0) || (b.posted || "").localeCompare(a.posted || ""));
+    $("cDiscover").textContent = untracked;
+    const when = feed.fetched_at ? new Date(feed.fetched_at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
+    $("discoverMeta").textContent = feed.jobs.length
+      ? `${list.length} to review · last fetch ${when}`
+      : "No jobs yet. Open Fetch jobs to run the scrapers.";
+    const box = $("jobList"); box.replaceChildren();
+    if (!list.length && feed.jobs.length) box.append(h("div", { class: "empty", text: untracked ? "No jobs match these filters." : "You've reviewed every job. Open Fetch jobs for a fresh batch." }));
+    for (const j of list.slice(0, shown)) {
+      const url = safeUrl(j.url);
+      const m = j.match ?? 0;
+      const fitCls = m >= 75 ? "hi" : m >= 55 ? "mid" : "";
+      box.append(h("article", { class: "job" },
+        h("div", { class: `fit ${fitCls}`, title: "Match with your profile: skills, preferred roles, fresher-friendliness and location" }, h("div", {}, String(m), h("small", { text: "% match" }))),
+        h("div", {},
+          h("h3", {}, url ? h("a", { href: url, target: "_blank", rel: "noopener", text: j.title }) : j.title),
+          h("div", { class: "sub" },
+            h("b", { text: j.company }),
+            j.location ? h("span", { text: j.location }) : null,
+            j.remote ? h("span", { class: "pill remote", text: "Remote" }) : null,
+            salaryText(j) ? h("span", { text: salaryText(j) }) : null,
+            j.experience ? h("span", { text: j.experience }) : null,
+            h("span", { text: `${j.site || ""}${ago(j.posted) ? " · " + ago(j.posted) : ""}` }),
+            h("span", { class: "src", text: `via ${(j.sources || [j.source]).filter(Boolean).join(" + ")}` })),
+          (j.matched || []).length ? h("div", { class: "skills" }, ...j.matched.slice(0, 8).map((s) => h("span", { text: s }))) : null,
+          j.snippet ? h("p", { class: "snip", text: j.snippet + "…" }) : null),
+        h("div", { class: "actions" },
+          h("button", { class: "btn primary", onclick: () => openKit(j.id), text: "Apply kit" }),
+          h("button", { class: "btn", onclick: () => setStatus(j, "shortlisted"), text: "Shortlist" }),
+          h("button", { class: "btn", onclick: () => setStatus(j, "applied"), text: "Applied" }),
+          h("button", { class: "btn ghost", onclick: () => setStatus(j, "skipped"), text: "Skip" }))));
+    }
+    $("moreBtn").hidden = list.length <= shown;
+  }
+
+  function renderPipeline() {
+    const board = $("board"); board.replaceChildren();
+    const recs = Object.entries(tracked).filter(([, r]) => r.status && r.status !== "skipped");
+    $("cPipeline").textContent = recs.length;
+    const t = iso(today());
+    for (const [key, label] of STAGES) {
+      const items = recs.filter(([, r]) => r.status === key)
+        .sort(([, a], [, b]) => (a.followUp || "9").localeCompare(b.followUp || "9"));
+      const col = h("div", { class: "col" }, h("h2", {}, label, h("span", { class: "pill", text: String(items.length) })));
+      if (!items.length) col.append(h("div", { class: "empty", text: key === "shortlisted" ? "Shortlist jobs from Discover." : "Nothing here yet." }));
+      for (const [id, r] of items) {
+        const due = r.followUp && r.followUp <= t && (r.status === "applied" || r.status === "interview");
+        const url = safeUrl(r.url);
+        const notes = h("textarea", { id: `n-${id}`, rows: 2, placeholder: "Notes", "aria-label": "Notes" });
+        notes.value = r.notes || "";
+        notes.addEventListener("change", () => save(id, { ...r, notes: notes.value }));
+        const fu = h("input", { id: `f-${id}`, type: "date", "aria-label": "Follow-up date" }); fu.value = r.followUp || "";
+        fu.addEventListener("change", () => save(id, { ...r, followUp: fu.value }));
+        const sel = h("select", { id: `s-${id}`, "aria-label": "Stage" },
+          ...STAGES.map(([k, l]) => h("option", { value: k, selected: k === r.status, text: k === "rejected" ? "Rejected / closed" : l })),
+          h("option", { value: "__remove", text: "Remove from tracker" }));
+        sel.addEventListener("change", () => {
+          if (sel.value === "__remove") { remove(id); toast("Removed"); return; }
+          const next = { ...r, status: sel.value };
+          if (sel.value === "applied" && !next.appliedOn) { next.appliedOn = t; next.followUp = next.followUp || iso(addDays(today(), 5)); }
+          save(id, next);
+        });
+        col.append(h("div", { class: `card${due ? " due" : ""}` },
+          h("h3", {}, url ? h("a", { href: url, target: "_blank", rel: "noopener", text: r.title }) : r.title),
+          (key === "shortlisted" || key === "applied") ? h("button", { class: "btn", onclick: () => openKit(id), text: "Apply kit" }) : null,
+          h("div", { class: "sub" }, h("b", { text: r.company }), r.location ? h("span", { text: r.location }) : null, r.salary ? h("span", { text: r.salary }) : null),
+          due ? h("span", { class: "duetag", text: "Follow up today" }) : null,
+          h("div", { class: "row" }, h("label", {}, "Stage", sel), h("label", {}, "Follow up", fu)),
+          r.appliedOn ? h("div", { class: "sub", text: `Applied ${r.appliedOn}${r.site ? " · via " + r.site : ""}` }) : null,
+          notes));
+      }
+      board.append(col);
+    }
+  }
+
+  function renderStats() {
+    const target = /^\d{4}-\d{2}-\d{2}$/.test(prefs().target_date || "") ? new Date(prefs().target_date + "T23:59:00") : null;
+    $("countdown").hidden = !target;
+    if (target) {
+      $("daysLeft").textContent = Math.max(0, Math.ceil((target - new Date()) / 864e5));
+      $("daysLabel").textContent = "days to " + target.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+    }
+    const recs = Object.values(tracked);
+    const mon = today(); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+    const wk = recs.filter((r) => r.appliedOn && r.appliedOn >= iso(mon)).length;
+    const appliedish = recs.filter((r) => ["applied", "interview", "offer", "rejected"].includes(r.status) && r.appliedOn).length;
+    const t = iso(today());
+    const due = recs.filter((r) => r.followUp && r.followUp <= t && (r.status === "applied" || r.status === "interview")).length;
+    $("stWeek").textContent = `${wk} / ${weekTarget()}`;
+    $("stWeekBar").style.width = Math.min(100, (wk / weekTarget()) * 100) + "%";
+    $("stApplied").textContent = appliedish;
+    $("stInterview").textContent = recs.filter((r) => r.status === "interview").length;
+    $("stOffer").textContent = recs.filter((r) => r.status === "offer").length;
+    $("stDue").textContent = due;
+    $("stDueBox").classList.toggle("alert", due > 0);
+  }
+
+  function renderAll() { renderStats(); renderDiscover(); renderPipeline(); }
+
+  /* ---------- apply kit ---------- */
+  function copyBtn(getText) {
+    return h("button", { class: "btn", type: "button", text: "Copy", onclick: async (e) => {
+      const b = e.currentTarget;
+      try { await navigator.clipboard.writeText(getText()); b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1200); }
+      catch { toast("Couldn't copy. Select the text instead."); }
+    } });
+  }
+  function copybox(text, q) { return h("div", { class: "copybox" }, copyBtn(() => text), q ? h("span", { class: "q", text: q }) : null, text); }
+  let kitJob = null;
+  function closeKit() { $("drawer").hidden = true; $("drawerBg").hidden = true; kitJob = null; }
+  async function openKit(id) {
+    let k;
+    try { k = await api(`/api/jobs/${encodeURIComponent(id)}/kit`); } catch (e) { toast(e.message); return; }
+    kitJob = k.job;
+    $("kTitle").textContent = k.job.title;
+    $("kSub").textContent = [k.job.company, k.job.location].filter(Boolean).join(" · ");
+    $("kMatch").textContent = k.match + "%";
+    $("kWhy").textContent = Object.entries(k.breakdown || {}).filter(([, v]) => v).map(([p, v]) => `${p} ${v > 0 ? "+" : ""}${v}`).join(" · ");
+    const url = safeUrl(k.job.url);
+    $("kOpen").hidden = !url; if (url) $("kOpen").href = url;
+    $("kSkills").replaceChildren(...(k.matched.length ? k.matched.map((s) => h("span", { text: s })) : [h("span", { class: "gap", text: "None found in the posting text" })]));
+    $("kGapsBox").hidden = !k.gaps.length;
+    $("kGaps").replaceChildren(...k.gaps.map((s) => h("span", { class: "gap", text: s })));
+    $("kProjects").replaceChildren(...k.projects.map((p) => h("div", { class: "proj" }, h("b", { text: p.name }),
+      p.why.length ? h("span", { class: "hint", text: `Matches: ${p.why.join(", ")}` }) : null, h("div", { text: p.bullet }))));
+    $("kPitch").replaceChildren(copybox(k.pitch));
+    $("kAnswers").replaceChildren(...k.answers.map((a) => copybox(a.a, a.q)));
+    $("kQuestions").value = k.tailored ? k.tailored.questions : "";
+    $("kTailored").replaceChildren(...(k.tailored ? [copybox(k.tailored.text)] : []));
+    $("kTailorState").textContent = k.tailored ? `Written ${new Date(k.tailored.at).toLocaleString()}` : "";
+    $("drawer").hidden = false; $("drawerBg").hidden = false; $("drawer").scrollTop = 0; $("kClose").focus();
+  }
+  $("kClose").addEventListener("click", closeKit);
+  $("drawerBg").addEventListener("click", closeKit);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("drawer").hidden) closeKit(); });
+  $("kApplied").addEventListener("click", () => { if (kitJob) { setStatus(kitJob, "applied"); closeKit(); } });
+  $("kTailor").addEventListener("click", async () => {
+    if (!kitJob) return;
+    const b = $("kTailor"); b.disabled = true; $("kTailorState").textContent = "Writing… (10–30 seconds)";
+    try {
+      const r = await api(`/api/jobs/${encodeURIComponent(kitJob.id)}/tailor`, { method: "POST", body: JSON.stringify({ questions: $("kQuestions").value }) });
+      $("kTailored").replaceChildren(copybox(r.text));
+      $("kTailorState").textContent = "Done. The Fill button in the extension will use this cover note.";
+    } catch (e) { $("kTailorState").textContent = e.message; }
+    finally { b.disabled = false; }
+  });
+
+  /* ---------- profile editor ---------- */
+  let profile = null;
+  const BASICS = [["full_name", "Full name"], ["first_name", "First name"], ["last_name", "Last name"], ["email", "Email"], ["phone", "Phone"],
+    ["city", "City"], ["state", "State"], ["country", "Country"], ["linkedin", "LinkedIn URL"], ["github", "GitHub URL"], ["portfolio", "Portfolio URL"], ["headline", "Headline"]];
+  const PREFS = [["roles", "Target roles (comma separated)", "list"], ["cities", "Cities (comma separated)", "list"], ["remote", "Open to remote", "bool"],
+    ["min_ctc_lpa", "Minimum CTC (LPA)"], ["expected_ctc", "Expected CTC"], ["current_ctc", "Current CTC"], ["notice_period", "Notice period"],
+    ["total_experience_years", "Total experience (years)"], ["willing_to_relocate", "Willing to relocate"], ["work_authorization", "Work authorization"],
+    ["weekly_goal", "Applications per week (goal)"], ["target_date", "Target date for an offer (YYYY-MM-DD, optional)"]];
+  const csv = (s) => s.split(",").map((x) => x.trim()).filter(Boolean);
+  const inp = (id, value, attrs = {}) => { const el = h("input", { id, ...attrs }); el.value = value ?? ""; return el; };
+  const area = (id, value, rows = 2) => { const el = h("textarea", { id, rows }); el.value = value ?? ""; return el; };
+  const delBtn = (fn) => h("button", { type: "button", class: "btn ghost", text: "Remove", onclick: fn });
+
+  function renderProfile() {
+    const p = profile, b = p.basics || {}, pr = p.preferences || {};
+    $("pBasics").replaceChildren(...BASICS.map(([k, l]) => h("label", {}, l, inp(`pb_${k}`, b[k]))));
+    $("p_summary").value = b.summary || "";
+    $("pPrefs").replaceChildren(...PREFS.map(([k, l, t]) => t === "bool"
+      ? h("label", { class: "check" }, (() => { const c = h("input", { type: "checkbox", id: `pp_${k}` }); c.checked = !!pr[k]; return c; })(), l)
+      : h("label", {}, l, inp(`pp_${k}`, t === "list" ? (pr[k] || []).join(", ") : pr[k]))));
+    $("pSkills").replaceChildren(...(p.skills || []).map((s, i) => h("div", { class: "srow" },
+      inp(`sk_n_${i}`, s.name, { "aria-label": "Skill", placeholder: "Skill" }),
+      (() => { const sel = h("select", { id: `sk_l_${i}`, "aria-label": "Level" }, ...["strong", "working", "familiar"].map((l) => h("option", { value: l, text: l[0].toUpperCase() + l.slice(1), selected: s.level === l }))); return sel; })(),
+      inp(`sk_a_${i}`, (s.aliases || []).join(", "), { "aria-label": "Aliases", placeholder: "Aliases, comma separated" }),
+      delBtn(() => { collectProfile(); profile.skills.splice(i, 1); renderProfile(); }))));
+    const itemList = (key, fields, boxId) => $(boxId).replaceChildren(...(p[key] || []).map((it, i) => h("div", { class: "item" },
+      h("div", { class: "grid" }, ...fields.filter((f) => f[2] !== "area").map(([k, l, t]) => h("label", {}, l, inp(`${key}_${k}_${i}`, t === "list" ? (it[k] || []).join(", ") : it[k])))),
+      ...fields.filter((f) => f[2] === "area").map(([k, l]) => h("label", {}, l, area(`${key}_${k}_${i}`, (it[k] || []).join("\n"), 3))),
+      h("div", {}, delBtn(() => { collectProfile(); profile[key].splice(i, 1); renderProfile(); })))));
+    itemList("projects", [["name", "Name"], ["link", "Link"], ["stack", "Stack (comma separated)", "list"], ["keywords", "Keywords (comma separated)", "list"], ["bullets", "Bullets (one per line)", "area"]], "pProjects");
+    itemList("experience", [["company", "Company"], ["title", "Title"], ["start", "Start"], ["end", "End"], ["stack", "Stack (comma separated)", "list"], ["bullets", "Bullets (one per line)", "area"]], "pExperience");
+    itemList("education", [["school", "School"], ["degree", "Degree"], ["field", "Field"], ["start", "Start year"], ["end", "End year"], ["cgpa", "CGPA / %"]], "pEducation");
+    $("pAnswers").replaceChildren(...(p.answers || []).map((a, i) => h("div", { class: "arow" },
+      h("div", { class: "rows" }, inp(`an_q_${i}`, a.q, { "aria-label": "Question", placeholder: "Question" }), area(`an_a_${i}`, a.a, 3)),
+      delBtn(() => { collectProfile(); profile.answers.splice(i, 1); renderProfile(); }))));
+  }
+  function collectProfile() {
+    const p = profile, v = (id) => ($(id) ? $(id).value.trim() : "");
+    p.basics = Object.fromEntries(BASICS.map(([k]) => [k, v(`pb_${k}`)]));
+    p.basics.summary = $("p_summary").value.trim();
+    p.preferences = Object.fromEntries(PREFS.map(([k, , t]) => [k, t === "bool" ? $(`pp_${k}`).checked : t === "list" ? csv(v(`pp_${k}`)) : v(`pp_${k}`)]));
+    p.skills = (p.skills || []).map((_, i) => ({ name: v(`sk_n_${i}`), level: $(`sk_l_${i}`).value, aliases: csv(v(`sk_a_${i}`)) })).filter((s) => s.name);
+    const items = (key, fields) => (p[key] || []).map((_, i) => Object.fromEntries(fields.map(([k, t]) =>
+      [k, t === "list" ? csv(v(`${key}_${k}_${i}`)) : t === "area" ? $(`${key}_${k}_${i}`).value.split("\n").map((x) => x.trim()).filter(Boolean) : v(`${key}_${k}_${i}`)])));
+    p.projects = items("projects", [["name"], ["link"], ["stack", "list"], ["keywords", "list"], ["bullets", "area"]]).filter((x) => x.name);
+    p.experience = items("experience", [["company"], ["title"], ["start"], ["end"], ["stack", "list"], ["bullets", "area"]]).filter((x) => x.company);
+    p.education = items("education", [["school"], ["degree"], ["field"], ["start"], ["end"], ["cgpa"]]).filter((x) => x.school);
+    p.answers = (p.answers || []).map((_, i) => ({ q: v(`an_q_${i}`), a: $(`an_a_${i}`).value.trim() })).filter((a) => a.q);
+  }
+  async function loadProfile() { try { profile = await api("/api/profile"); renderProfile(); renderStats(); } catch { offline(); } }
+  const addTo = (key, blank) => () => { collectProfile(); (profile[key] = profile[key] || []).push(blank()); renderProfile(); };
+  $("addSkill").addEventListener("click", addTo("skills", () => ({ name: "", level: "working", aliases: [] })));
+  $("addProject").addEventListener("click", addTo("projects", () => ({ name: "New project", link: "", stack: [], keywords: [], bullets: [] })));
+  $("addExp").addEventListener("click", addTo("experience", () => ({ company: "Company", title: "", start: "", end: "", stack: [], bullets: [] })));
+  $("addEdu").addEventListener("click", addTo("education", () => ({ school: "School", degree: "", field: "", start: "", end: "", cgpa: "" })));
+  $("addAnswer").addEventListener("click", addTo("answers", () => ({ q: "New question", a: "" })));
+  $("pform").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    collectProfile();
+    try { await api("/api/profile", { method: "PUT", body: JSON.stringify(profile) }); toast("Profile saved. Matches updated."); renderProfile(); loadJobs(); loadLinks(); }
+    catch (err) { toast(err.message); }
+  });
+
+  /* ---------- more sites ---------- */
+  async function loadLinks() {
+    try {
+      const sites = await api("/api/links");
+      $("siteGrid").replaceChildren(...sites.map((s) => h("div", { class: "site" }, h("h3", { text: s.site }),
+        s.note ? h("span", { class: "hint", text: s.note }) : null,
+        ...s.searches.map((x) => safeUrl(x.url) ? h("a", { href: x.url, target: "_blank", rel: "noopener", text: x.label }) : null))));
+    } catch { offline(); }
+  }
+
+  /* ---------- views ---------- */
+  function route() {
+    const views = ["discover", "pipeline", "profile", "sites", "fetch", "add"];
+    const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : "discover";
+    for (const k of views) $("v-" + k).hidden = k !== v;
+    document.querySelectorAll(".tabrow a").forEach((a) => {
+      if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+  }
+  window.addEventListener("hashchange", route);
+
+  for (const id of ["q", "site", "sort", "minMatch"]) $(id).addEventListener("input", () => { shown = 30; renderDiscover(); });
+  $("locChips").addEventListener("click", (e) => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    const k = b.dataset.loc; locFilter.has(k) ? locFilter.delete(k) : locFilter.add(k);
+    b.setAttribute("aria-pressed", locFilter.has(k)); shown = 30; renderDiscover();
+  });
+  $("moreBtn").addEventListener("click", () => { shown += 30; renderDiscover(); });
+
+  $("addForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const status = $("fStatus").value;
+    const id = "m-" + Date.now().toString(36);
+    const rec = {
+      title: $("fTitle").value.trim(), company: $("fCompany").value.trim(), url: $("fUrl").value.trim(),
+      location: $("fLoc").value.trim(), site: $("fSource").value, notes: $("fNotes").value.trim(),
+      remote: /remote/i.test($("fLoc").value), salary: "", manual: true, status,
+      appliedOn: status !== "shortlisted" ? iso(today()) : "", followUp: status === "applied" ? iso(addDays(today(), 5)) : ""
+    };
+    save(id, rec);
+    e.target.reset();
+    toast("Added to pipeline");
+    location.hash = "pipeline";
+  });
+
+  route();
+  renderAll();
+  loadJobs();
+  initStore();
+  loadConfig();
+  loadProfile();
+  loadLinks();
+  poll();   // picks up a fetch that is already running
+})();
+</script>
+</body>
+</html>
