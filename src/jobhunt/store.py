@@ -9,7 +9,8 @@ JSON columns keep the schema stable while job fields differ between sources.
 import json
 import sqlite3
 from contextlib import contextmanager
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
 
 def now():
@@ -20,6 +21,8 @@ class Store:
     def __init__(self, path):
         self.path = path
         with self.conn() as c:
+            # WAL: the page can read and save while a fetch is writing, instead of waiting on one big lock.
+            c.execute("PRAGMA journal_mode=WAL")
             c.execute("CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, data TEXT, first_seen TEXT, last_seen TEXT)")
             c.execute("CREATE TABLE IF NOT EXISTS tracker (id TEXT PRIMARY KEY, data TEXT, updated TEXT)")
             c.execute("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)")
@@ -34,6 +37,28 @@ class Store:
                 yield c
         finally:
             c.close()
+
+    def backup(self, folder, keep=7):
+        """Once a day, copy the database to folder/jobhunt-YYYY-MM-DD.db and keep the newest `keep` copies.
+
+        Uses SQLite's online backup, so the copy is consistent even while the app is writing.
+        Returns the path of today's backup.
+        """
+        folder = Path(folder)
+        folder.mkdir(parents=True, exist_ok=True)
+        target = folder / f"jobhunt-{date.today().isoformat()}.db"
+        if not target.exists():
+            tmp = target.with_suffix(".tmp")
+            src, dst = sqlite3.connect(self.path), sqlite3.connect(tmp)
+            try:
+                src.backup(dst)
+            finally:
+                dst.close()
+                src.close()
+            tmp.replace(target)          # a half-written copy never looks like a finished one
+        for old in sorted(folder.glob("jobhunt-*.db"))[:-keep]:
+            old.unlink()
+        return target
 
     # ---------- meta ----------
     def meta_get(self, key, default=None):

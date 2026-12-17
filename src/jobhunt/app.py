@@ -16,7 +16,7 @@ from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import matcher, tailor
+from . import __version__, matcher, tailor
 from .config import DEFAULT_CONFIG, SOURCES
 from .demo_profile import DEMO_PROFILE
 from .sources import boards, feeds
@@ -36,10 +36,13 @@ def create_app(data_dir=None, runners=None):
     data_dir = Path(data_dir or os.environ.get("JOBHUNT_DATA") or DEFAULT_DATA)
     data_dir.mkdir(parents=True, exist_ok=True)
     store = Store(data_dir / "jobhunt.db")
+    backups = data_dir / "backups"
     config_path, profile_path = data_dir / "config.json", data_dir / "profile.json"
     runners = runners or default_runners()
+    warnings = []
+    last_backup = {"path": str(store.backup(backups))}   # a fresh copy every day the app starts
 
-    app = FastAPI(title="Job Hunt")
+    app = FastAPI(title="Job Hunt", version=__version__)
     app.state.store = store
     lock = threading.Lock()
     fetch = {"running": False, "log": [], "started": None, "finished": None, "added": 0, "seen": 0}
@@ -62,15 +65,34 @@ def create_app(data_dir=None, runners=None):
         return await call_next(request)
 
     # ---------- helpers ----------
+    def read_json_file(path):
+        """A hand-edited file with a typo must not take the app down: set it aside, warn, and use defaults."""
+        if not path.exists():
+            return None
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(data, dict):
+                raise ValueError("expected a JSON object")
+            return data
+        except (ValueError, UnicodeDecodeError) as e:
+            broken = path.with_name(f"{path.stem}.broken-{now()[:19].replace(':', '')}{path.suffix}")
+            path.replace(broken)
+            warnings.append(f"{path.name} couldn't be read ({e}). It was renamed to {broken.name} and defaults are used.")
+            return None
+
     def load_config():
-        if config_path.exists():
-            return {**DEFAULT_CONFIG, **json.loads(config_path.read_text(encoding="utf-8"))}
-        return DEFAULT_CONFIG
+        cfg = {**DEFAULT_CONFIG, **(read_json_file(config_path) or {})}
+        for key, default in DEFAULT_CONFIG.items():   # a valid file can still hold a wrong value
+            bad = type(cfg[key]) is not type(default) or (isinstance(default, int) and not 1 <= cfg[key] <= 365)
+            if bad:
+                msg = f"config.json: '{key}' has an invalid value, so the default is used."
+                if msg not in warnings:
+                    warnings.append(msg)
+                cfg[key] = default
+        return cfg
 
     def starting_profile():
-        if profile_path.exists():
-            return json.loads(profile_path.read_text(encoding="utf-8"))
-        return DEMO_PROFILE
+        return read_json_file(profile_path) or DEMO_PROFILE
 
     def load_profile():
         return store.meta_get("profile") or starting_profile()
@@ -119,6 +141,13 @@ def create_app(data_dir=None, runners=None):
         store.meta_set("last_kit", {"job_id": jid, "company": job.get("company"), "role": job.get("title"), "cover": text})
         return rec
 
+    # ---------- status ----------
+    @app.get("/api/status")
+    def status():
+        p = load_profile()
+        return {"version": __version__, "warnings": warnings, "last_backup": last_backup["path"],
+                "demo_profile": p.get("basics", {}).get("email") == DEMO_PROFILE["basics"]["email"]}
+
     # ---------- profile ----------
     @app.get("/api/profile")
     def get_profile():
@@ -126,9 +155,12 @@ def create_app(data_dir=None, runners=None):
 
     @app.put("/api/profile")
     def put_profile(p: dict = Body(...)):
-        for key in ("basics", "skills", "projects", "preferences"):
-            if key not in p:
+        for key, kind in (("basics", dict), ("skills", list), ("projects", list), ("preferences", dict)):
+            if not isinstance(p.get(key), kind):
                 raise HTTPException(400, f"Profile is missing '{key}'.")
+        for key in ("education", "experience", "answers"):
+            if not isinstance(p.get(key, []), list):
+                raise HTTPException(400, f"'{key}' must be a list.")
         if not isinstance(p["skills"], list) or any(not isinstance(s, dict) or not s.get("name") for s in p["skills"]):
             raise HTTPException(400, "Each skill needs a name.")
         store.meta_set("profile", p)
@@ -250,10 +282,25 @@ def create_app(data_dir=None, runners=None):
         merged = {**load_config(), **{k: v for k, v in cfg.items() if k in DEFAULT_CONFIG}}
         if not merged["search_terms"] or not (merged["locations"] or merged["include_remote"]):
             raise HTTPException(400, "Add at least one search term and one location.")
+        for key in ("search_terms", "locations"):
+            if not isinstance(merged[key], list) or not all(isinstance(x, str) and x.strip() for x in merged[key]):
+                raise HTTPException(400, f"'{key}' must be a list of words.")
+        for key, lo, hi in (("results_per_search", 1, 100), ("keep_days", 1, 365)):
+            if not isinstance(merged[key], int) or isinstance(merged[key], bool) or not lo <= merged[key] <= hi:
+                raise HTTPException(400, f"'{key}' must be a whole number from {lo} to {hi}.")
+        if not isinstance(merged["include_remote"], bool):
+            raise HTTPException(400, "'include_remote' must be true or false.")
+        if not isinstance(merged["sites"], dict) or not all(isinstance(v, list) for v in merged["sites"].values()):
+            raise HTTPException(400, "'sites' must map each scraper to a list of sites.")
+        if not isinstance(merged["companies"], list):
+            raise HTTPException(400, "'companies' must be a list.")
         for co in merged["companies"]:
-            if co.get("ats") not in feeds.ATS or not re.fullmatch(r"[A-Za-z0-9_.-]+", str(co.get("slug") or "")):
+            if not isinstance(co, dict) or co.get("ats") not in feeds.ATS or \
+                    not re.fullmatch(r"[A-Za-z0-9_.-]+", str(co.get("slug") or "")):
                 raise HTTPException(400, f"Company entry not understood: {co}. Use ats:slug:Name, e.g. lever:cred:CRED")
-        config_path.write_text(json.dumps(merged, indent=2), encoding="utf-8")
+        tmp = config_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(merged, indent=2), encoding="utf-8")
+        tmp.replace(config_path)   # atomic: a crash mid-save never leaves half a file
         return merged
 
     # ---------- fetching ----------
@@ -276,6 +323,7 @@ def create_app(data_dir=None, runners=None):
                 _, added = store.save_jobs(gen, on_each=bump)
                 fetch["added"] += added
             store.meta_set("fetched_at", now())
+            last_backup["path"] = str(store.backup(backups))
             log(f"Saved. {fetch['added']} new jobs added.")
         except Exception as e:
             log(f"Failed: {e}")

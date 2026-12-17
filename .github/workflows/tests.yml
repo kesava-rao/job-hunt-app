@@ -5,11 +5,28 @@ on:
   pull_request:
 
 jobs:
-  test:
+  unit:
+    name: "unit (${{ matrix.os }}, Python ${{ matrix.python }})"
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]   # the app is run on Windows (start.bat), so test there too
+        os: [ubuntu-latest, windows-latest]   # start.bat users are on Windows, so test there too
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: "Unit and API tests (no network: sources use saved sample responses)"
+        run: python -m pytest -q
+
+  browser:
+    name: "browser (page + autofill extension)"
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,5 +35,6 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: pip install -r requirements-dev.txt
-      - name: "Tests (no network: every source is tested against saved sample responses)"
-        run: python -m pytest -q
+      - run: python -m playwright install --with-deps chromium
+      - name: "Click through the real page in Chromium"
+        run: python -m pytest -q -m e2e

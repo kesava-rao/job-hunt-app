@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- A job application form with the field styles real careers sites use: <label for>, wrapping labels,
+     aria-label, placeholders, autocomplete hints, a select, textareas, a password box and a React-style input. -->
+<html><body><form onsubmit="window.submitted = true; return false">
+<label for="fn">First Name *</label><input id="fn" required>
+<label for="ln">Last name</label><input id="ln">
+<label>Email address <input type="email" name="email" required></label>
+<div class="field"><label>Phone number</label><input name="phone_number"></div>
+<input name="li" placeholder="LinkedIn profile URL">
+<input aria-label="GitHub URL">
+<input id="auto-city" autocomplete="address-level2">
+<label for="np">Notice period</label><input id="np">
+<label for="ctc">Expected CTC (LPA)</label><input id="ctc">
+<label for="city">Current city</label><input id="city" value="Already typed">
+<label for="cl">Cover letter</label><textarea id="cl"></textarea>
+<label for="pw">Password</label><input id="pw" type="password">
+<label for="rel">Willing to relocate?</label><select id="rel"><option value="">Select</option><option>Yes</option><option>No</option></select>
+<label for="visa">Do you need visa sponsorship?</label><input id="visa" required>
+<label for="react">Full name</label><input id="react">
+<button type="submit">Submit</button>
+</form>
+<script>
+  // Like a React controlled input: the app only learns the value from an 'input' event.
+  let reactState = "";
+  document.getElementById("react").addEventListener("input", (e) => { reactState = e.target.value; });
+  window.reactState = () => reactState;
+</script></body></html>

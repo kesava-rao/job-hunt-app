@@ -231,6 +231,8 @@ form.add input, form.add select, form.add textarea { background: var(--bg); bord
 </nav>
 
 <main class="wrap">
+  <div id="demoNote" class="note" hidden>You're using the made-up demo profile, so matches and autofill use its details. <a href="#profile">Fill in My profile</a> with your own skills, projects and contact details, then save.</div>
+  <div id="warnNote" class="note warn" hidden></div>
   <div id="saveNote" class="note warn" hidden>Can't reach the local server. Make sure start.bat is still running, then reload.</div>
 
   <section id="v-discover">
@@ -769,7 +771,15 @@ form.add input, form.add select, form.add textarea { background: var(--bg); bord
     p.education = items("education", [["school"], ["degree"], ["field"], ["start"], ["end"], ["cgpa"]]).filter((x) => x.school);
     p.answers = (p.answers || []).map((_, i) => ({ q: v(`an_q_${i}`), a: $(`an_a_${i}`).value.trim() })).filter((a) => a.q);
   }
-  async function loadProfile() { try { profile = await api("/api/profile"); renderProfile(); renderStats(); } catch { offline(); } }
+  async function loadProfile() { try { profile = await api("/api/profile"); renderProfile(); renderStats(); loadStatus(); } catch { offline(); } }
+  async function loadStatus() {
+    try {
+      const s = await api("/api/status");
+      $("demoNote").hidden = !s.demo_profile;
+      $("warnNote").hidden = !s.warnings.length;
+      $("warnNote").textContent = s.warnings.join(" ");
+    } catch { /* the offline note already covers this */ }
+  }
   const addTo = (key, blank) => () => { collectProfile(); (profile[key] = profile[key] || []).push(blank()); renderProfile(); };
   $("addSkill").addEventListener("click", addTo("skills", () => ({ name: "", level: "working", aliases: [] })));
   $("addProject").addEventListener("click", addTo("projects", () => ({ name: "New project", link: "", stack: [], keywords: [], bullets: [] })));
@@ -779,7 +789,7 @@ form.add input, form.add select, form.add textarea { background: var(--bg); bord
   $("pform").addEventListener("submit", async (e) => {
     e.preventDefault();
     collectProfile();
-    try { await api("/api/profile", { method: "PUT", body: JSON.stringify(profile) }); toast("Profile saved. Matches updated."); renderProfile(); loadJobs(); loadLinks(); }
+    try { await api("/api/profile", { method: "PUT", body: JSON.stringify(profile) }); toast("Profile saved. Matches updated."); renderProfile(); loadJobs(); loadLinks(); loadStatus(); }
     catch (err) { toast(err.message); }
   });
 

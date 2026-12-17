@@ -1,0 +1,22 @@
+name: live sources
+
+# Job sites change without notice. Once a week, call every real source and check it still parses.
+# A failure here means a source needs fixing (GitHub emails the repo owner about failed scheduled runs).
+on:
+  schedule:
+    - cron: "30 3 * * 1"      # Mondays 03:30 UTC (09:00 IST)
+  workflow_dispatch:
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: "Real careers feeds, remote boards, Hacker News and Indeed"
+        run: python -m pytest -q -m live
