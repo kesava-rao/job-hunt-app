@@ -4,7 +4,7 @@ Read this before an interview. Each section is a question you may be asked.
 
 ## 1. What is it, in one breath?
 
-A local web app that pulls fresher tech jobs from about a dozen sources into one SQLite database and removes duplicates. It ranks them against my profile with a score anyone can read part by part, gives each job an "apply kit", tracks my applications, and fills in forms through a browser extension. It's built with FastAPI and plain JavaScript, has 103 tests, and CI runs on Ubuntu and Windows.
+A local web app that pulls fresher tech jobs from about a dozen sources into one SQLite database and removes duplicates. It ranks them against my profile with a score anyone can read part by part, gives each job an "apply kit", tracks my applications, and fills in forms through a browser extension. It's built with FastAPI and plain JavaScript. It has 129 unit and API tests, 13 browser tests and a weekly check on the real job sites.
 
 **Why I built it:** I was doing the same 20 searches every morning on five sites. Most results were senior, in the wrong city, or not engineering at all.
 
@@ -99,7 +99,7 @@ Every search or feed is wrapped in `try/except`, and the error is logged and ski
 - For the boards, the scraper function is replaced with one returning fake rows, including pandas `NaN` values, which real JobSpy output is full of.
 - The Claude feature gets a fake client object with the same `.beta.messages.create(...)` shape.
 
-So all 103 tests run in about 6 seconds, offline, and CI never spends API money.
+So the 129 unit and API tests run in about 15 seconds, offline, and CI never spends API money.
 
 ## 12. The browser extension
 
@@ -126,6 +126,35 @@ The system prompt says to use only facts from the profile and never invent exper
 - Learn the score weights from what I shortlist or skip (logistic regression on the existing parts).
 - Hash location into the job id, so two openings with the same title in different cities don't merge.
 - Retry rate-limited searches with backoff, instead of skipping them.
+
+## 15. Making it safe to use every day (reliability)
+
+This is the part I'd talk about if asked "what's the difference between a demo and something people rely on?"
+
+- **Backups.** SQLite's online backup API (`sqlite3.Connection.backup`) copies the database every day the app starts and after each fetch, keeping 7.
+  - **Why the backup API and not a file copy?** Copying the file while the app is writing can catch it halfway through a write. The backup API gives a consistent snapshot.
+  - **Why write to `.tmp` and rename?** A copy that crashed halfway never looks like a finished backup.
+- **WAL mode** (`PRAGMA journal_mode=WAL`). By default, a writer locks the whole database and readers wait. With a write-ahead log, the page can keep reading and saving while a fetch is writing. A stress test checks this: a 3,000-job fetch alongside 600 application saves, with zero "database is locked" errors.
+- **Atomic settings writes.** `config.json` is written to a temp file and then renamed. A rename is atomic, so a crash leaves either the old file or the new one, never half of each.
+- **Damaged files don't crash the app.** A typo in a hand-edited `config.json` used to stop the app at startup. Now the file is set aside as `config.broken-<time>.json`, defaults are used, and the page shows a warning. A valid file with a wrong value (`"keep_days": "thirty"`) falls back for that one setting.
+- **Input validation at the API.** Wrong types are refused with a `400` and a message, before anything is saved.
+
+### Test layers (and why each exists)
+
+| Layer | Catches | Runs |
+|---|---|---|
+| Unit and API (129) | Logic bugs, regressions | Every push, Python 3.11–3.13, Ubuntu and Windows |
+| Browser e2e (13) | The JavaScript and the HTML not matching the API, layout bugs, JS errors | Every push, Chromium |
+| Live (9) | **The world changing:** a job site altering its API | Weekly, scheduled |
+
+The live layer is the unusual one. Unit tests use saved sample responses, so they keep passing even after the real site changes. That's exactly when you need a test that talks to the real thing.
+
+### Bugs found by testing like a user (good stories)
+
+1. **The wrong Python.** On my own laptop, plain `python` is 3.10, but the app needs 3.11+. A fresh clone would have failed to install. The start scripts now ask the Windows `py` launcher for 3.13, 3.12 or 3.11 first. On Mac and Linux they try `python3.13` and so on, checking the version each time.
+2. **A half-finished install.** If the first `pip install` was interrupted, `.venv` existed, so every later start skipped the install and crashed. Now a copy of `requirements.txt` is saved only after a successful install, and the install runs again whenever the two files differ. That also handles updates after `git pull`.
+3. **Line endings.** Git on Windows would have checked `start.sh` out with Windows line endings (`\r\n`), and `sh` fails on those. `.gitattributes` pins `*.sh` to `\n` and `*.bat` to `\r\n`.
+4. **A CI file that never ran.** A step name containing a colon (`Tests (no network: …)`) is invalid YAML, so GitHub rejected the whole workflow. Now every workflow is parsed locally before pushing.
 
 ## Files
 

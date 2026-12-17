@@ -1,5 +1,7 @@
 # Job Hunt
 
+[![tests](https://github.com/kesava-rao/job-hunt-app/actions/workflows/tests.yml/badge.svg)](https://github.com/kesava-rao/job-hunt-app/actions/workflows/tests.yml) [![live sources](https://github.com/kesava-rao/job-hunt-app/actions/workflows/live.yml/badge.svg)](https://github.com/kesava-rao/job-hunt-app/actions/workflows/live.yml)
+
 A job board that runs on your own laptop. It collects fresher-level tech jobs from about a dozen sources and removes duplicates. It ranks each job against your skills with a score you can read part by part, writes an apply kit for each one, and tracks your applications. A browser extension fills in application forms from your profile.
 
 **Stack:** Python, FastAPI, SQLite, vanilla JavaScript, Chrome extension (Manifest V3), pytest, GitHub Actions. Claude API is optional, for tailored cover notes.
@@ -84,35 +86,77 @@ The server only listens on `127.0.0.1`, but a web page open in another tab can s
 
 The extension only reads `/api/autofill`, fills empty fields and **never submits** a form.
 
-## Run it
+## Use it yourself
 
-Windows: double-click `start.bat`. It creates `.venv` on first run and opens http://127.0.0.1:8000.
+You need **Python 3.11 or newer** ([python.org](https://www.python.org/downloads/)) and Chrome or Edge for the autofill extension. It works out of the box for fresher tech roles in India. Change the cities, roles and search terms to suit yourself.
 
-Anywhere:
+### 1. Install and start
 
 ```bash
-python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python -m uvicorn jobhunt.app:create_app --factory --app-dir src --port 8000
+git clone https://github.com/kesava-rao/job-hunt-app.git
+cd job-hunt-app
 ```
 
-All your data stays in `data/`, which git ignores: the jobs database, your applications and your profile. Until you save your own profile, the app uses a made-up demo one. To start from a file instead, put your profile in `data/profile.json`.
+- **Windows:** double-click `start.bat`.
+- **macOS / Linux:** run `./start.sh`.
 
-**Autofill extension:** open `chrome://extensions`, turn on Developer mode, click **Load unpacked** and choose `extension/`.
+The first start creates a private Python environment in `.venv` (about a minute). Then it opens http://127.0.0.1:8000. Keep the window open while you use the site, and close it to stop the app. Later starts take a couple of seconds.
 
-**Tailor with Claude (optional):** set `ANTHROPIC_API_KEY`. The Apply kit can then write a cover note and answers to the form's own questions. The prompt tells the model to use only facts from your profile and never invent experience.
+The scripts choose the newest Python 3.11+ installed, even if an older `python` comes first on your PATH. To use another port, set `PORT=8010` before starting, but note that the extension expects 8000.
+
+### 2. First steps
+
+1. **My profile:** replace the demo person with your own details, skills, projects and preferences, then **Save**. A banner reminds you until you do. Matching and autofill both use this profile, so the more skills and aliases you add, the better the ranking.
+2. **Fetch jobs:** set your search terms and cities, then click **Fetch jobs now**. The free feeds take about a minute. The job boards take 5–10 minutes.
+3. **Discover:** work through the best matches. **Apply kit** gives you the pitch and answers, and **Applied** sets a follow-up 5 days later.
+4. **Autofill extension:** open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and choose the `extension` folder. On an application form, click the extension icon, then **Fill this page**. Check every field before you submit. It fills, it never submits, and it lists the required fields it couldn't fill.
+5. **Optional, Tailor with Claude:** set `ANTHROPIC_API_KEY` and restart. The Apply kit can then write a cover note and answers to the form's own questions, using only facts from your profile. Each request costs a few cents on your API account.
+
+### Your data
+
+- **Where it lives:** everything is in `data/` and never leaves your machine: `jobhunt.db` (jobs, applications, profile), `config.json` (search settings) and `profile.json` (optional starting profile). Git ignores the folder.
+- **Backups:** a backup is made every day the app starts and after each fetch, in `data/backups/`. The newest 7 are kept. To restore one, stop the app and copy a backup over `data/jobhunt.db`.
+- **If a settings file is damaged:** a hand-edited `config.json` or `profile.json` with a typo doesn't stop the app. It's renamed to `*.broken-<time>.json`, the defaults are used, and a warning appears at the top of the page.
+
+### Update
+
+```bash
+git pull
+```
+
+Then start the app as usual. The start script installs any new requirements by itself, and your `data/` folder is untouched.
+
+### If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| "Python 3.11 or newer is needed" | Install it from python.org. On Windows, tick "Add python.exe to PATH" |
+| "only one usage of each socket address" (Windows) or "address already in use" | Another copy of the app, or another program, is using port 8000. Close it, or set `PORT` to another number |
+| A source shows "skipped" in the fetch log | That site blocked or timed out (LinkedIn often answers 429). The rest still come through, so try again later |
+| "Can't reach the local server" | The start window was closed. Start the app again |
+| The extension says "Can't reach the job hunt app" | The app isn't running, or it's on a port other than 8000 |
 
 ## Tests
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest -q        # 103 tests, about 6 s, no network
+python -m pytest -q                               # 129 unit and API tests, about 15 s, no network
+python -m playwright install chromium
+python -m pytest -q -m e2e                        # 13 tests in a real browser
+python -m pytest -q -m live                       # 9 checks against the real job sites (needs internet)
 ```
 
-- **Every source** is tested against saved sample responses shaped like the real APIs: careers feeds, remote boards, HN and board rows with pandas NaN values.
-- **The filters and the score** are tested part by part.
-- **The API** runs on a temporary database. Tests cover the cross-site guards, CSV injection, the background fetch with its "already running" lock, and the Claude path with a fake client (no API calls).
-- **CI** runs on Ubuntu and Windows.
+| Layer | What is checked |
+|---|---|
+| **Unit** | Filters, experience parsing and every part of the score. Every source's parser runs against saved sample responses shaped like the real APIs, including pandas NaN values from the scrapers |
+| **API** | Every endpoint, on a temporary database |
+| **Security** | The host check, cross-site write refusal and CSV formula escaping |
+| **Daily use** | Damaged or hand-edited settings files, wrong value types, restarts keeping data, non-English text, backups (consistent copy, newest 7 kept), and a stress test: a 3,000-job fetch writing while 600 applications are saved, with no lock errors and nothing lost |
+| **Browser (e2e)** | A real server and Chromium: ranking order, shortlist/applied/skip, apply kit, moving cards and CSV download, adding an application, profile save and the demo banner, the Fetch button, a phone-width screen, the server going away, and zero JavaScript errors throughout |
+| **Extension (e2e)** | The extension's fill code on a sample application form: labels, placeholders, autocomplete hints, a select, a React-style input; never overwrites, never touches passwords, never submits, reports what it couldn't fill |
+| **Live** | The real careers feeds, remote boards, Hacker News and Indeed still answer in the shape the parsers expect |
+
+**CI** runs on every push: the unit tests on Python 3.11, 3.12 and 3.13 on Ubuntu and Windows, plus the browser tests. **Every Monday** it also runs the live checks, so a job site that changes its API shows up as a failed run, not as jobs quietly going missing.
 
 ## Project layout
 
@@ -128,10 +172,11 @@ src/jobhunt/
   tailor.py         optional Claude cover notes
   demo_profile.py   made-up profile used until you save yours
   static/index.html the whole UI (no build step)
+start.bat, start.sh one-step setup and start (picks Python 3.11+, installs, opens the page)
 extension/          Chrome / Edge autofill extension
 scripts/            evaluate.py, sample_jobs.py, make_demo_data.py, screenshots.py
 eval/               labels, rubric and results
-tests/              pytest
+tests/              pytest: unit and API; e2e/ (browser), live/ (real sites)
 ```
 
 ## Limits
